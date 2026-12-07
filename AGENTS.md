@@ -1,0 +1,1 @@
+For TNKit drawing, convention, component and export work, read and follow [SKILL.md](SKILL.md) before acting. Use the designated live copy, preserve manual edits before every operation and report affected objects even when none changed. The offline examples are fixed print fixtures.

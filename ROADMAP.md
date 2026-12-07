@@ -1,33 +1,17 @@
-# Publication checklist and open documentation
+# Publication checks and print measurements
 
-**Starter 0.1** has one design file and one independent Git history. The proposed repository is `nOxOnmx/tensor-network-diagrams`. Use the README as the project home. A separate website, published team library and background sync can wait.
+## Check distribution
 
-## Publish the two entry points
+The [repository](https://github.com/nOxOnmx/tensor-network-diagrams) contains the [assistant instructions](SKILL.md), examples and optional local tools. The [Figma template](https://www.figma.com/design/oIvclyNIusyHzwLDZ6hzMz?node-id=0-1) contains the editable drawing conventions.
 
-1. **Figma.** Create a team folder or project named `TNKit` if you want a dedicated container. [Move the existing file](https://help.figma.com/hc/en-us/articles/360038511573-Move-a-file) into it. Keep unrelated work elsewhere. On the [template](https://www.figma.com/design/oIvclyNIusyHzwLDZ6hzMz), choose **Share → Anyone → Can view**. Allow viewers to copy, share and export under advanced settings. Keep public editing off. A viewable, duplicable file is sufficient for the first trial. Community publication is a separate decision.
-2. **Verify access.** Open the template signed out. Duplicate it using a different account. Check the local components and make a test drawing in the copy. If the file URL changes, update the links in this repository.
-3. **GitHub.** Publish this independent history as a public repository. From a checkout with no `origin`, use the command below after signing into the intended account with the GitHub CLI. If the name is already taken, inspect the destination before doing anything else. The browser alternative is to [create an empty public repository](https://github.com/new), add its URL as `origin` and push `main`.
-4. **Connect the two.** Add the verified repository link to the Figma cover. Open the README links from a signed-out browser. Record the tested version and review reuse terms before advertising a reusable release.
-
-```sh
-gh repo create nOxOnmx/tensor-network-diagrams --public --source=. --remote=origin --push
-```
-
-If you received a Git bundle, run these setup commands **before** the publication command. The removed remote points only to the downloaded bundle.
-
-```sh
-git clone -b main TNKit.bundle tensor-network-diagrams
-cd tensor-network-diagrams
-git remote remove origin
-```
-
-If you received the source ZIP instead, unpack it and open its top-level source directory. Run `git init -b main`, `git add .` and `git commit -m "Start TNKit"`. Then use the same publication command. Choose either the bundle or the ZIP.
-
-Official references include [Figma sharing](https://help.figma.com/hc/en-us/articles/360040531773-Share-files-and-prototypes), [viewer copying](https://help.figma.com/hc/en-us/articles/360040045574-Restrict-copying-and-sharing-on-files) and [GitHub CLI repository creation](https://cli.github.com/manual/gh_repo_create).
+1. Verify [viewer access](https://help.figma.com/hc/en-us/articles/360040531773-Share-files-and-prototypes) and [permission to copy](https://help.figma.com/hc/en-us/articles/360040045574-Restrict-copying-and-sharing-on-files) with a separate account. Check both directions of the repository and template links.
+2. Duplicate the file. Confirm that each of the six shapes appears once on Elements and its instances resolve locally. Run the three edits in [GUIDE.md](GUIDE.md) in the duplicate.
+3. In the duplicate, move a caption and a bond label by hand between assistant edits. Check that both moves survive. Change a shared port and verify the named impact report, including scaled instances, manual overrides and saved PDFs. Repeat an unchanged operation and check the zero-change report.
+4. Review reuse terms before announcing a release.
 
 ## What the starter verifies
 
-The four example frames contain **11 instances** linked to local masters and **14 label vectors** from **11 distinct expressions**. Each label is a direct child of its drawing frame. The four paper PDFs each have one content stream, zero nested form objects and zero raster images.
+The four example frames contain **11 instances** linked to local components and **14 label vectors** from **11 distinct expressions**. Each label is a direct child of its drawing frame. The four paper PDFs each have one content stream, zero nested form objects and zero raster images.
 
 The following measurements come from the same four drawings and one-page `paper.tex`. The original Figma exports were included at scale 0.75. Both other sets were used at natural size. The runs alternated between methods on the same host with pdfTeX 1.40.26. Each median uses 11 runs after one warm-up. Timing includes launching pdfLaTeX and writing the paper. It excludes preparing artwork.
 
@@ -41,13 +25,13 @@ Compacting the exports reduced the input bytes by **66.4%**. The timing ranges o
 
 Run `python check.py` to check the tracked examples against freshly rendered outlines. Run `pdflatex -recorder paper.tex` to inspect document inputs in `paper.fls`. For a change to the template, compare fresh native exports to the generated examples at equal physical size. Inspect holes in letters and verify the selected anchor, especially after changes to the renderer.
 
-## Rebuild when a template copy is unavailable
+## Rebuild the examples offline
 
-Run `python kit.py` and give the generated `build/kit.json` and `GUIDE.md` to an assistant with Figma write access. The JSON contains the drawing geometry and ready-to-place label paths. It is disposable. Manual SVG import from `build/` also works for visual reference. Recreate the component links explicitly.
+Run `python kit.py`. The disposable `build/kit.json` contains the six source shapes, ports, four print drawings and label paths. The generated SVGs provide a visual reference. Give the JSON and [SKILL.md](SKILL.md) to an assistant with access to an empty Figma file.
 
-> In my empty Figma Design file, make pages 01 Conventions, 02 Elements and 03 Examples. Use the supplied kit.json as drawing data. Make six local main components from masters. Preserve their frame sizes, origin and port descriptions, wire strokes and radius-2 dots. Bind local ink and line width. Build each example from local instances at the supplied top-left positions. Add the explicit wires and one closed nonzero vector for every named label. Preserve each exact layer name. Keep only artwork inside the transparent PDF frame. Add an empty My diagrams section. On Conventions add named text fields setting/site, setting/bond, setting/pitch, setting/above and setting/below with values M_{i}, \gamma_{i}, 40, -9 and +12. Show a copy of pair as the refreshable sample. Verify links, open ends and print exports. Report the file and frame links.
+> Create Conventions, Elements and Examples on open canvases. Put each source from the JSON masters field directly on Elements once. Preserve its port description and ink. Rebuild the four saved figures with linked instances, explicit wires and one named vector per complete label. Keep captions outside the export frames. Make four auto-height convention texts using the starter values and per-category instructions in SKILL.md. Draw a separate preview using those values. Verify links, open ends and print exports. Report every affected object.
 
-This reconstructs the working parts. The illustrated page layouts and the native component IDs belong to the Figma file.
+This recovers the examples and starter conventions. Personal edits, native IDs and the illustrated introduction remain in the live file.
 
 ## Documentation to complete
 

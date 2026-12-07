@@ -8,30 +8,29 @@ This is a working prototype. Template access depends on its sharing settings. Th
 
 ## Start a drawing
 
-1. Duplicate the entire Figma file into your own workspace. Copy the URL of your duplicate.
-2. Edit the teal values on **01 Conventions**. Find the local shapes on **02 Elements**. Copy a figure from **03 Examples** into **My diagrams**.
-3. For assisted drawing, save [GUIDE.md](GUIDE.md) and your copy's URL in the project. Give your assistant write access to that copy. Keep `labels.py` available locally for new labels.
+1. Duplicate the Figma file. Save the URL of your own copy.
+2. Edit the four multiline texts on **01 Conventions**. Add rules directly to each text. Choose a named mathematical set. The assistant checks the preview on the next edit.
+3. Place an instance from **02 Elements** or copy a drawing from **03 Examples**. Extend the open canvas in any direction. Only the introduction has a page layout.
+4. For assisted work, give your assistant [SKILL.md](SKILL.md), the copy URL and access to edit it. The [drawing guide](GUIDE.md) includes a first prompt and three practice edits.
 
-### First prompt
+**Manual changes take priority.** Before each operation the assistant reads the live file and preserves your edits. Changing a shared element updates dependent drawings by default. The assistant lists every affected object, protected override and outstanding export, even when the change affects no other drawing.
 
-> Use the attached TNKit guide and my own Figma copy at [paste the copy URL]. Read the current conventions. Draw the attached sketch in My diagrams with local instances. Keep each full label in one vector layer. Check the open ends and show me a preview, a frame link and any uncertain marks. Leave the template and existing examples unchanged.
+## Inspect the saved print examples
 
-An assistant needs a way to edit Figma to carry out that prompt. Changing a field or a layer name alone does not redraw the artwork.
+These four drawings retain their individual sizes and symbols when the defaults change. The [conventions preview](https://www.figma.com/design/oIvclyNIusyHzwLDZ6hzMz?node-id=17-6) illustrates the current settings in the template. Your copy can differ.
 
-## Try an example
-
-| Print PDF | What to change | What to check |
+| Print PDF | Drawing | Check |
 | --- | --- | --- |
-| [Two sites](examples/pair.pdf) | Start with the default symbols | Four free legs and a single shared bond label |
-| [Wider spacing](examples/wide.pdf) | Set the site symbol to X and the pitch to 56 | One 16-unit connector |
-| [Signed label](examples/prefix.pdf) | Replace only the second label | A stays over the site, with the minus to its left |
-| [MPO contraction](examples/sandwich.pdf) | Read the bra, operator and ket rows | Eight joined pairs and no open legs |
+| [Two sites](examples/pair.pdf) | M tensors at pitch 40 with 20-unit legs | Four free legs and a single shared bond label |
+| [Wider spacing](examples/wide.pdf) | X tensors at pitch 56 with a local γ bond label | One 16-unit connector |
+| [Signed label](examples/prefix.pdf) | The second site carries a signed adjoint | A stays over the site, with the minus to its left |
+| [MPO contraction](examples/sandwich.pdf) | Conjugated site, operator and ket between two environments | Eight joined pairs and no open legs |
 
 ## Include a diagram in a paper
 
 Load `graphicx` and use `\includegraphics{examples/pair.pdf}`. Run `pdflatex paper.tex` for all four examples at print size. The sample sheet also uses `geometry`, `xcolor` and Latin Modern. The paper build reads the saved PDFs and makes **zero label-rendering calls**.
 
-For a new Figma drawing, export just the transparent figure frame at native size. Choose one route.
+Export just the transparent figure frame. Choose a legible width for your manuscript. To reproduce the physical scale of the four supplied examples, use one of these routes.
 
 - **Direct inclusion.** Use `\includegraphics[scale=.75]{raw.pdf}` for the export scale observed in this template.
 - **Smaller print asset.** Run `python compact.py raw.pdf figure.pdf` once. Include `figure.pdf` at natural size. The helper handles simple single-page Figma path artwork, converts the scale and checks a rendered comparison. It drops document metadata, tagging and the embedded color profile. Keep the original when those matter.
@@ -48,6 +47,6 @@ python labels.py --anchor 2 -- '-A_{\ell+1}^{\dagger}' > label.svg
 python check.py
 ```
 
-`python kit.py` rebuilds the four tracked PDFs from the small examples and port definitions in `kit.py`. Identical PDFs keep their modification times. The script also writes disposable SVGs and a Figma import description to `build/`. It does not connect to Figma. Use a separate filename for your own work. The ignored `.cache/` holds reusable outlines. Clear it after changing the TeX installation or fonts.
+`python kit.py` rebuilds the four tracked PDFs from the small examples and port definitions in `kit.py`. Identical PDFs keep their modification times. The script also writes disposable SVGs and a Figma import description to `build/`. It uses the saved print geometry independently of live Figma conventions. The label helper returns native TeX spacing. Apply any custom glyph sizes and offsets during placement. Use a separate filename for your own work. The ignored `.cache/` holds reusable outlines. Clear it after changing the TeX installation or fonts.
 
 **Release status.** Cross-account duplication and reuse terms are pending. See [ROADMAP.md](ROADMAP.md) for the publication steps and remaining documentation.
