@@ -1,0 +1,11 @@
+.cache/
+__pycache__/
+build/
+*.aux
+*.log
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+/paper.pdf
+.venv/
+.ruff_cache/
