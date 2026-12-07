@@ -9,7 +9,7 @@ This is a working prototype. Template access depends on its sharing settings. Th
 ## Start a drawing
 
 1. Duplicate the Figma file. Save the URL of your own copy.
-2. Edit the four multiline texts on **01 Conventions**. Add rules directly to each text. Choose a named mathematical set. The assistant checks the preview on the next edit.
+2. Edit **01 Conventions** directly. Type dimensions with `*`. The left notation column gives each object and its preferred symbol. The right column gives a fallback for that row, or `-` if none is available. The assistant reports naming conflicts, including those resolved with a fallback.
 3. Place an instance from **02 Elements** or copy a drawing from **03 Examples**. Extend the open canvas in any direction. Only the introduction has a page layout.
 4. For assisted work, give your assistant [SKILL.md](SKILL.md), the copy URL and access to edit it. The [drawing guide](GUIDE.md) includes a first prompt and three practice edits.
 
@@ -17,7 +17,7 @@ This is a working prototype. Template access depends on its sharing settings. Th
 
 ## Inspect the saved print examples
 
-These four drawings retain their individual sizes and symbols when the defaults change. The [conventions preview](https://www.figma.com/design/oIvclyNIusyHzwLDZ6hzMz?node-id=17-6) illustrates the current settings in the template. Your copy can differ.
+These four drawings retain their individual sizes and symbols when the defaults change. The [conventions preview](https://www.figma.com/design/oIvclyNIusyHzwLDZ6hzMz?node-id=38-43) marks actual dimensions on an enlarged drawing. The assistant updates visible titles with the artwork and checks measurements on the next edit. Your copy can differ.
 
 | Print PDF | Drawing | Check |
 | --- | --- | --- |

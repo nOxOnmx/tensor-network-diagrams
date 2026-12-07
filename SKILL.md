@@ -18,8 +18,8 @@ Use the exact file or copy the user designates. Resolve page and node IDs in tha
 
 | Change | Default action |
 | --- | --- |
-| One drawing or label | Patch that object and its local dependencies. Preserve the shared source and sibling drawings. |
-| A drawing convention | Apply it to new work. Refresh the conventions preview and caption during this edit, or on the next authorized edit after a manual change. Migrate existing drawings only when requested. |
+| One drawing or label | Patch that object, its visible title, caption and local dependencies. Preserve the shared source and sibling drawings. |
+| A drawing convention | Apply it to new work. Refresh the dimensioned preview and check for naming conflicts across affected content during this edit, or on the next authorized edit after a manual change. Migrate existing drawings only when requested. |
 | A shared element, port, variable or style | Propagate the change across all dependent objects in scope, including earlier drawings. Repair indirect effects and verify each result. |
 | A new independent element | Add one named source on Elements, document its origin and ports, then use instances. Keep existing links intact. |
 | Inspection only | Report differences, dependencies and pending work. Leave the file untouched. |
@@ -39,18 +39,44 @@ Only the introduction uses a designed page layout. Keep the rest open in every d
 
 Use **Inter Regular** for all editable prose. Use **15** for diagram titles, descriptions, rules and instructions. Distinguish diagram titles by teal color. Use size and color for section headings, retaining the same face and weight. Match any later project-wide typography choice. Keep typeset math as outlines. Write each caption so it stands alone when copied. Use parallel wording for comparable items. Name the object, then state its ports or connectivity and any local exception. Avoid references such as “as above” or “the previous example”.
 
-Maintain one auto-height multiline text node per category. Append lines or paragraphs in the same node. Preserve personal notes, order, wrapping width and position. Locate blocks by meaning even after renaming. Read the current values and each block's assistant instructions. The following examples describe the starter and yield to live edits.
+**Keep titles visible at every zoom.** Give each diagram a normal, editable text title. On every drawing update, verify and update the title, caption and measurements together. Preserve accurate manual wording. Allow the full title to grow or wrap without ellipsis. Keep titles outside publication exports. For on-canvas previews, group the artwork with its text title in one shallow group. A gray frame name is editor UI and can truncate with zoom. Keep existing publication frame names stable for export.
 
-| Block | Interpretation |
+Keep one auto-height multiline text per geometry category. Mathematics uses two parallel auto-height text columns with matching line heights. Append a line to both columns for each new role. Keep the instructions clear of the last row as the list grows. Preserve notes, order and manual placement. Read the live values and instructions by meaning even after renames. Use keyboard characters in convention values, including `*` for dimensions and ASCII signs for offsets. Accept older typography on input.
+
+| Block | Starter interpretation |
 | --- | --- |
-| Elements | A site body fits within 5 × 5 units. Ports are 10 units from its center on a transparent 20 × 20 footprint. Keep specialized port geometry. |
-| Layout | Centers are 40 apart. Site baselines are −9 from site centers, bond baselines +12 from wires. Positive canvas y points down. Preserve local displacements. |
-| LaTeX layout | Fit the main glyph proportionally within 5 × 5. Fit a superscript within 2 × 2. Its center is 3 right and 3 up from the main ink center, a canvas delta of (3, −3). Keep explicit placements. |
-| Mathematical conventions | Read the active set, shared roles and any new named sets. Use a figure-specific set or explicit symbol when supplied. Substitute the requested index only at the index placeholder. Keep existing mixed notation where intentional. |
+| Elements | A site body fits within `5*5`. Ports are 10 units from its center on a transparent `20*20` footprint. Keep specialized port geometry. |
+| Layout | Centers are 40 apart. Site baselines are `-9` from site centers, bond baselines `+12` from wires. Positive canvas y points down. Preserve local displacements. |
+| LaTeX layout | Fit the main glyph proportionally within `5*5` and its superscript within `2*2`. The offset `(3, 3)` places the superscript ink center 3 right and 3 up from the main ink center. Preserve explicit placements. |
+| Mathematical conventions | Read each left-hand object and preferred symbol together with its right-hand fallback. A literal `-` means no fallback. Resolve each row independently. |
 
-Default uses `M_{i}`, `\sigma_{i}`, `\gamma_{i}` for site, physical index and outgoing bond. Alternative uses `X_{i}`, `s_{i}`, `\alpha_{i}`. Shared roles include MPO `W_{i}`, isometries `A_{i}`, `B_{i}`, centers `C_{i}`, `b_{i}` and environments `L`, `R`. Show only requested indices. Label each shared bond once.
+### Resolve and report notation conflicts
 
-For the conventions preview, compare live settings with the drawing on each edit. Refresh only the relevant geometry, symbols and caption in place. Preserve its placement, scale chosen for display and independent manual adjustments. Describe any convention the sample does not illustrate. Editing text alone starts no background process.
+1. Read both columns by logical line. Check alignment, missing entries, duplicate roles and ambiguous names before assigning symbols. If the columns disagree, preserve the affected assignments and report the exact rows. Never shift subsequent fallbacks silently.
+2. On every convention change or synchronization, check the affected diagrams, titles, captions, equations and known linked outputs, including existing drawings that will stay unchanged. Identify the notation scope, usually a figure or a shared derivation. Compare meanings after index substitution and harmless TeX normalization. Repeated sites, repeated references to one bond, conjugation and intentional aliases can share a symbol. Independent drawings may use different conventions.
+3. Preserve explicit and manually chosen notation. Reserve existing assignments and all available preferred names before assigning fallbacks. Use the preferred symbol for a new role when free. If another meaning occupies it, use the same row's free fallback and report the collision even when resolved. Keep every unrelated row unchanged. If both names are occupied, the fallback is `-`, or the choice is ambiguous, preserve existing work and leave the new assignment unresolved. Never silently rename an existing object or invent a symbol. Report conflicting explicit choices too.
+4. Substitute only the intended index placeholder. Show requested indices and label each shared bond once. Use the chosen assignment consistently in every authorized occurrence, including TeX sources, rendered ink and visible captions. Report out-of-scope or inaccessible occurrences separately.
+
+| Object and preferred symbol | Fallback |
+| --- | --- |
+| Site tensor `M_{i}` | `X_{i}` |
+| Physical index `\sigma_{i}` | `s_{i}` |
+| Bond after site i `\gamma_{i}` | `\alpha_{i}` |
+| MPO tensor `W_{i}` | `-` |
+| Left isometry `A_{i}` | `-` |
+| Right isometry `B_{i}` | `-` |
+| Site center `C_{i}` | `-` |
+| Bond center `b_{i}` | `-` |
+| Left environment `L` | `-` |
+| Right environment `R` | `-` |
+
+### Refresh the enlarged conventions preview
+
+Compare the live settings and preview on each edit. Update only affected objects in place. Preserve display placement, zoom-independent text titles and manual adjustments. Editing a convention starts no background process.
+
+- Label the drawing and glyph detail with their separate enlargement factors. Show dimensions in original drawing units. Never copy magnified sizes back into conventions. Keep the saved reference at its chosen scale.
+- Mark center spacing, center-to-port length, the remaining connector, signed label baselines, transparent footprint, actual body size and maximum body box. Compute the gap from the two transformed port positions. For the starter, `40 - 10 - 10 = 20`. The dot diameter is 2 within the `5*5` limit.
+- Mark the main and superscript boxes and both center offsets on a separate enlarged glyph. Recompute guides, numbers and labels whenever values or display scales change. Keep text clear of ink, show limits separately from actual sizes and leave all guides out of paper artwork.
 
 ## Connect and label the drawing
 
@@ -71,6 +97,7 @@ End **every operation**, including a no-op, partial result or failure, with an i
 | Direct changes | Named sources, rules, captions or drawings edited and what changed |
 | Dependent changes | Every affected figure and object, separating inherited updates from repairs and regenerated outputs |
 | Preserved | Manual edits, local overrides and checked objects that stayed unchanged |
+| Naming conflicts | For each collision give the scope, competing objects, preferred and fallback names, chosen action, affected locations and any unresolved work. Write “none found” only for checked scope. |
 | Outstanding | Skips, conflicts, stale exports, detached candidates, inaccessible scope and any unverified result |
 | Verification | Checks performed and their results, including limitations |
 

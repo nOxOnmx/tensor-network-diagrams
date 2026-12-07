@@ -7,7 +7,8 @@ The [repository](https://github.com/nOxOnmx/tensor-network-diagrams) contains th
 1. Verify [viewer access](https://help.figma.com/hc/en-us/articles/360040531773-Share-files-and-prototypes) and [permission to copy](https://help.figma.com/hc/en-us/articles/360040045574-Restrict-copying-and-sharing-on-files) with a separate account. Check both directions of the repository and template links.
 2. Duplicate the file. Confirm that each of the six shapes appears once on Elements and its instances resolve locally. Run the three edits in [GUIDE.md](GUIDE.md) in the duplicate.
 3. In the duplicate, move a caption and a bond label by hand between assistant edits. Check that both moves survive. Change a shared port and verify the named impact report, including scaled instances, manual overrides and saved PDFs. Repeat an unchanged operation and check the zero-change report.
-4. Review reuse terms before announcing a release.
+4. Reserve M for another role. Check that only the site symbol falls back to X and that the report names both meanings. Then reserve X as well and verify the unresolved report. Test a row with `-`, repeated use of the same bond, mismatched column lengths and a manual override. Check titles at two zoom levels and ensure the enlarged measurements stay out of print exports.
+5. Review reuse terms before announcing a release.
 
 ## What the starter verifies
 
@@ -29,7 +30,7 @@ Run `python check.py` to check the tracked examples against freshly rendered out
 
 Run `python kit.py`. The disposable `build/kit.json` contains the six source shapes, ports, four print drawings and label paths. The generated SVGs provide a visual reference. Give the JSON and [SKILL.md](SKILL.md) to an assistant with access to an empty Figma file.
 
-> Create Conventions, Elements and Examples on open canvases. Put each source from the JSON masters field directly on Elements once. Preserve its port description and ink. Rebuild the four saved figures with linked instances, explicit wires and one named vector per complete label. Keep captions outside the export frames. Make four auto-height convention texts using the starter values and per-category instructions in SKILL.md. Draw a separate preview using those values. Verify links, open ends and print exports. Report every affected object.
+> Create Conventions, Elements and Examples on open canvases. Put each source from the JSON masters field directly on Elements once. Preserve its port description and ink. Rebuild the four saved figures with linked instances, explicit wires and one named vector per complete label. Keep captions outside the export frames. Make three auto-height geometry texts and two aligned notation columns using the values and instructions in SKILL.md. Give every drawing an editable text title. Draw an enlarged preview with actual dimensions and a superscript detail. Verify links, open ends and print exports. Report every affected object.
 
 This recovers the examples and starter conventions. Personal edits, native IDs and the illustrated introduction remain in the live file.
 
