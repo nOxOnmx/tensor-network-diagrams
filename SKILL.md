@@ -7,6 +7,17 @@ description: Draw, edit, review or export TNKit tensor networks in Figma. Preser
 
 Use the exact file or copy the user designates. Resolve page and node IDs in that file. Work in the user's language for reports. Keep public template text in English. This procedure also works when supplied as plain instructions.
 
+## Follow the user’s stated scope
+
+**Every convention anywhere in the Figma file is a default. An explicit user instruction takes precedence within its stated scope.** This covers the Conventions page, instructions addressed to assistants, component descriptions, examples, local notes and any later additions. Apply the same priority to the drawing defaults in this guide.
+
+1. Follow the user's current explicit choice. A clear request to change a manual choice authorizes that specific change. Preserve unrelated manual work.
+2. For unspecified details, keep the drawing's existing local choices, then use the current file conventions. Use the starter examples only to fill remaining gaps.
+3. Keep an exception local to the requested object, figure or task. Change shared defaults or migrate other drawings only when the user gives that broader scope. Preserve local exceptions during later synchronization.
+4. Report the override and affected objects. If an explicit choice collides with an existing name, preserve the requested notation, report both meanings and leave any ambiguous dependent edit unresolved. Never silently substitute a fallback for an explicit choice.
+
+For example, if the file uses site spacing 40 and the user specifies 32 for one drawing, use 32 there and adjust that drawing's connections. Leave the file default, preview and other drawings at their own spacing.
+
 ## Before every operation
 
 1. **Read the live state first.** Reopen the relevant pages, rules, source components, target objects and output files. Include edits made since the last turn, between writes and after a failed attempt. If live access is missing, keep existing work intact, do the independent work and state what could not be verified.
@@ -54,7 +65,7 @@ Keep one auto-height multiline text per geometry category. Mathematics uses two 
 
 1. Read both columns by logical line. Check alignment, missing entries, duplicate roles and ambiguous names before assigning symbols. If the columns disagree, preserve the affected assignments and report the exact rows. Never shift subsequent fallbacks silently.
 2. On every convention change or synchronization, check the affected diagrams, titles, captions, equations and known linked outputs, including existing drawings that will stay unchanged. Identify the notation scope, usually a figure or a shared derivation. Compare meanings after index substitution and harmless TeX normalization. Repeated sites, repeated references to one bond, conjugation and intentional aliases can share a symbol. Independent drawings may use different conventions.
-3. Preserve explicit and manually chosen notation. Reserve existing assignments and all available preferred names before assigning fallbacks. Use the preferred symbol for a new role when free. If another meaning occupies it, use the same row's free fallback and report the collision even when resolved. Keep every unrelated row unchanged. If both names are occupied, the fallback is `-`, or the choice is ambiguous, preserve existing work and leave the new assignment unresolved. Never silently rename an existing object or invent a symbol. Report conflicting explicit choices too.
+3. Preserve explicit and manually chosen notation. Reserve existing assignments and all available preferred names before assigning fallbacks. For a role without an explicit assignment, use its preferred symbol when free. If another meaning occupies it, use the same row's free fallback and report the collision even when resolved. Keep every unrelated row unchanged. If both names are occupied, the fallback is `-`, or the choice is ambiguous, preserve existing work and leave the new assignment unresolved. Never silently rename an existing object or invent a symbol. Report conflicting explicit choices too.
 4. Substitute only the intended index placeholder. Show requested indices and label each shared bond once. Use the chosen assignment consistently in every authorized occurrence, including TeX sources, rendered ink and visible captions. Report out-of-scope or inaccessible occurrences separately.
 
 | Object and preferred symbol | Fallback |
@@ -78,6 +89,12 @@ Compare the live settings and preview on each edit. Update only affected objects
 - Mark center spacing, center-to-port length, the remaining connector, signed label baselines, transparent footprint, actual body size and maximum body box. Compute the gap from the two transformed port positions. For the starter, `40 - 10 - 10 = 20`. The dot diameter is 2 within the `5*5` limit.
 - Mark the main and superscript boxes and both center offsets on a separate enlarged glyph. Recompute guides, numbers and labels whenever values or display scales change. Keep text clear of ink, show limits separately from actual sizes and leave all guides out of paper artwork.
 
+### Choose a source by shape and ports
+
+Use the current Elements page. Reuse a matching local source and scale its instance. Keep a single compact source for each imported geometry. Use the compact versions for new drawings by default. Avoid importing a second size of the same artwork. Scale from the actual port span. For example, use a half-scale instance of a 40-unit site to obtain a 20-unit span. Different port locations can be intentional, including the two environment spacings, the short projector arcs and the longer overlap arcs. Preserve existing print choices unless the user requests a change.
+
+For a bond insertion, the shortened left isometry, diamond body and shortened right isometry meet at their tips when their centers are 20 source units apart. Scale all three by the same factor. Boundary crosses and direction arrows have anchors and no contraction ports. Keep mathematical labels separate from reusable shapes. Component names describe geometry and leave notation open to the user.
+
 ## Connect and label the drawing
 
 1. Identify the contracted pairs and free ends. A crossing alone leaves two lines independent. Leg orientation alone does not imply conjugation. Distinguish conjugation, transpose and adjoint. Check boundary labels against the sketch.
@@ -94,7 +111,7 @@ End **every operation**, including a no-op, partial result or failure, with an i
 
 | Report item | Required detail |
 | --- | --- |
-| Direct changes | Named sources, rules, captions or drawings edited and what changed |
+| Direct changes | Named sources, rules, captions or drawings edited, including scoped overrides and what changed |
 | Dependent changes | Every affected figure and object, separating inherited updates from repairs and regenerated outputs |
 | Preserved | Manual edits, local overrides and checked objects that stayed unchanged |
 | Naming conflicts | For each collision give the scope, competing objects, preferred and fallback names, chosen action, affected locations and any unresolved work. Write “none found” only for checked scope. |

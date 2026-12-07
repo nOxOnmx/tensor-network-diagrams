@@ -1,4 +1,4 @@
-"""The six local masters and four small fixtures. Run only to change artwork."""
+"""Reusable tensor elements and four small print fixtures."""
 
 import json
 from pathlib import Path
@@ -51,6 +51,67 @@ masters = {
         (26, 44),
     ),
 }
+
+
+def add_elements():
+    """Keep each shape once, with port positions in its own local coordinates."""
+
+    def put(name, ports, wire="", body="", fill="#ffffff", dot=None):
+        m = master((48, 48), (24, 24), ports, wire, dot)
+        if body:
+            m.update(body=body, fill=fill)
+        masters[name] = m
+
+    for side, dx in (("left", -1), ("right", 1)):
+        name = "isometry/" + side
+        for suffix, dy in (("", 1), ("/conjugate", -1)):
+            ports = dict(LR, P=(24, 24 + 20 * dy))
+            legs = f"M4 24 L44 24 M24 24 L24 {ports['P'][1]}"
+            diagonal = f"M{24 + 10 * dx} 24 L24 {24 + 10 * dy}"
+            put(name + suffix, ports, legs + " " + diagonal)
+            put(name + "/discarded" + suffix, ports, legs, diagonal + " L24 24 Z", "#b3b3b3")
+        left, right = (4, 36) if dx < 0 else (12, 44)
+        put(name + "/bond-insert", {"L": (left, 24), "R": (right, 24), "P": (24, 44)},
+            f"M{left} 24 L{right} 24 M24 24 L24 44 M{24 + 10 * dx} 24 L24 34")
+
+        # Each arc runs from the upper port to the lower port, around the outside.
+        for role, radius in (("projector", 4), ("overlap", 20)):
+            top, bottom = 24 - radius, 24 + radius
+            outer = 24 + dx * radius
+            k = 0.55228475 * radius
+            cx = num(24 + dx * k)
+            arc = (f"M24 {top} C{cx} {top} {outer} {num(24-k)} {outer} 24 "
+                   f"C{outer} {num(24+k)} {cx} {bottom} 24 {bottom}")
+            put(f"identity/{role}-{side}", {"U": (24, top), "D": (24, bottom)}, arc)
+            if role == "overlap":
+                put(f"environment/{side}-compact", {"B": (24, 4), "W": (24, 24), "K": (24, 44)},
+                    arc + f" M{outer} 24 L24 24", dot=(outer, 24))
+
+    legs = "M4 24 L16 24 M32 24 L44 24"
+    put("site/center", dict(LR, P=(24, 44)), legs + " M24 32 L24 44",
+        "M32 24 C32 28.418 28.418 32 24 32 C19.582 32 16 28.418 16 24 "
+        "C16 19.582 19.582 16 24 16 C28.418 16 32 19.582 32 24 Z")
+    put("bond/center-oval", LR, legs,
+        "M32 24 C32 26.209 28.418 28 24 28 C19.582 28 16 26.209 16 24 "
+        "C16 21.791 19.582 20 24 20 C28.418 20 32 21.791 32 24 Z")
+    put("operator/mpo-compact", dict(LR, U=(24, 4), D=(24, 44)),
+        legs + " M24 4 L24 16 M24 32 L24 44", "M16 16 L32 16 L32 32 L16 32 Z")
+    diamond = "M16 24 L24 16 L32 24 L24 32 Z"
+    put("bond/singular-values", LR, legs, diamond)
+    put("bond/singular-values-body", {"L": (16, 24), "R": (32, 24)}, body=diamond)
+    for h in (20, 24):
+        put(f"identity/physical-{2*h}", {"U": (24, 24-h), "D": (24, 24+h)},
+            f"M24 {24-h} L24 {24+h}")
+
+    # Markers overlay a leg. Their origin is an anchor and consumes no port.
+    lo, hi = "22.585786", "25.414214"
+    put("marker/boundary", {}, f"M{lo} {lo} L{hi} {hi} M{lo} {hi} L{hi} {lo}")
+    for direction, a, b in (("up", (lo, hi), (hi, hi)), ("down", (lo, lo), (hi, lo)),
+                            ("left", (hi, lo), (hi, hi)), ("right", (lo, lo), (lo, hi))):
+        put("marker/direction-" + direction, {}, f"M24 24 L{a[0]} {a[1]} M24 24 L{b[0]} {b[1]}")
+
+
+add_elements()
 
 
 def pair(letter="M", pitch=40, replace=False):
@@ -140,13 +201,15 @@ def layout(spec, glyphs):
     return {"size": spec["size"], "parts": parts, "wires": wires, "labels": labels}
 
 
-def path(d, x, y, line=False):
-    paint = f'fill="none" stroke="{INK}" stroke-width="{WIDTH}"' if line else f'fill="{INK}"'
+def path(d, x, y, line=False, fill="none"):
+    paint = f'fill="{fill}" stroke="{INK}" stroke-width="{WIDTH}"' if line else f'fill="{INK}"'
     return f'<path transform="translate({num(x)} {num(y)})" {paint} d="{d}"/>'
 
 
 def shape(m, x=0, y=0):
-    items = [path(m["wire"], x, y, True)]
+    items = [path(m["wire"], x, y, True)] if m["wire"] else []
+    if m.get("body"):
+        items.append(path(m["body"], x, y, True, m["fill"]))
     if m["dot"]:
         u, v = m["dot"]
         items.append(f'<circle cx="{x + u}" cy="{y + v}" r="2" fill="{INK}"/>')

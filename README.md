@@ -10,10 +10,12 @@ This is a working prototype. Template access depends on its sharing settings. Th
 
 1. Duplicate the Figma file. Save the URL of your own copy.
 2. Edit **01 Conventions** directly. Type dimensions with `*`. The left notation column gives each object and its preferred symbol. The right column gives a fallback for that row, or `-` if none is available. The assistant reports naming conflicts, including those resolved with a fallback.
-3. Place an instance from **02 Elements** or copy a drawing from **03 Examples**. Extend the open canvas in any direction. Only the introduction has a page layout.
+3. Place an instance from [**02 Elements**](https://www.figma.com/design/oIvclyNIusyHzwLDZ6hzMz?node-id=2-5) or copy a drawing from **03 Examples**. Extend the open canvas in any direction. Only the introduction has a page layout.
 4. For assisted work, give your assistant [SKILL.md](SKILL.md), the copy URL and access to edit it. The [drawing guide](GUIDE.md) includes a first prompt and three practice edits.
 
-**Manual changes take priority.** Before each operation the assistant reads the live file and preserves your edits. Changing a shared element updates dependent drawings by default. The assistant lists every affected object, protected override and outstanding export, even when the change affects no other drawing.
+**Your explicit instructions take priority over every convention in the Figma file.** The assistant applies exceptions at the scope you specify, reads the live file before each operation and preserves unrelated manual edits. Changing a shared element updates dependent drawings by default. The assistant lists every affected object, protected override and outstanding export, even when the change affects no other drawing.
+
+The starter contains **34 local components**, including kept and discarded isometries, centers, identities, environments and direction markers. The [element guide](GUIDE.md#choose-an-element) explains the port variants. The compact collection uses one source scale. Resize instances to fit each drawing.
 
 ## Inspect the saved print examples
 
@@ -47,6 +49,6 @@ python labels.py --anchor 2 -- '-A_{\ell+1}^{\dagger}' > label.svg
 python check.py
 ```
 
-`python kit.py` rebuilds the four tracked PDFs from the small examples and port definitions in `kit.py`. Identical PDFs keep their modification times. The script also writes disposable SVGs and a Figma import description to `build/`. It uses the saved print geometry independently of live Figma conventions. The label helper returns native TeX spacing. Apply any custom glyph sizes and offsets during placement. Use a separate filename for your own work. The ignored `.cache/` holds reusable outlines. Clear it after changing the TeX installation or fonts.
+`python kit.py` rebuilds the four tracked PDFs from the small examples and port definitions in `kit.py`. Identical PDFs keep their modification times. The script also writes disposable SVGs for every element and example, plus a Figma import description, to `build/`. It uses the saved print geometry independently of live Figma conventions. The label helper returns native TeX spacing. Apply any custom glyph sizes and offsets during placement. Use a separate filename for your own work. The ignored `.cache/` holds reusable outlines. Clear it after changing the TeX installation or fonts.
 
 **Release status.** Cross-account duplication and reuse terms are pending. See [ROADMAP.md](ROADMAP.md) for the publication steps and remaining documentation.

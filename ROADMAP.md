@@ -5,7 +5,7 @@
 The [repository](https://github.com/nOxOnmx/tensor-network-diagrams) contains the [assistant instructions](SKILL.md), examples and optional local tools. The [Figma template](https://www.figma.com/design/oIvclyNIusyHzwLDZ6hzMz?node-id=0-1) contains the editable drawing conventions.
 
 1. Verify [viewer access](https://help.figma.com/hc/en-us/articles/360040531773-Share-files-and-prototypes) and [permission to copy](https://help.figma.com/hc/en-us/articles/360040045574-Restrict-copying-and-sharing-on-files) with a separate account. Check both directions of the repository and template links.
-2. Duplicate the file. Confirm that each of the six shapes appears once on Elements and its instances resolve locally. Run the three edits in [GUIDE.md](GUIDE.md) in the duplicate.
+2. Duplicate the file. Confirm that each of the 34 shapes appears once on Elements and its instances resolve locally. Run the three edits in [GUIDE.md](GUIDE.md) in the duplicate.
 3. In the duplicate, move a caption and a bond label by hand between assistant edits. Check that both moves survive. Change a shared port and verify the named impact report, including scaled instances, manual overrides and saved PDFs. Repeat an unchanged operation and check the zero-change report.
 4. Reserve M for another role. Check that only the site symbol falls back to X and that the report names both meanings. Then reserve X as well and verify the unresolved report. Test a row with `-`, repeated use of the same bond, mismatched column lengths and a manual override. Check titles at two zoom levels and ensure the enlarged measurements stay out of print exports.
 5. Review reuse terms before announcing a release.
@@ -28,9 +28,9 @@ Run `python check.py` to check the tracked examples against freshly rendered out
 
 ## Rebuild the examples offline
 
-Run `python kit.py`. The disposable `build/kit.json` contains the six source shapes, ports, four print drawings and label paths. The generated SVGs provide a visual reference. Give the JSON and [SKILL.md](SKILL.md) to an assistant with access to an empty Figma file.
+Run `python kit.py`. The disposable `build/kit.json` contains the 34 source shapes, ports, four print drawings and label paths. The generated SVGs provide a visual reference. Give the JSON and [SKILL.md](SKILL.md) to an assistant with access to an empty Figma file.
 
-> Create Conventions, Elements and Examples on open canvases. Put each source from the JSON masters field directly on Elements once. Preserve its port description and ink. Rebuild the four saved figures with linked instances, explicit wires and one named vector per complete label. Keep captions outside the export frames. Make three auto-height geometry texts and two aligned notation columns using the values and instructions in SKILL.md. Give every drawing an editable text title. Draw an enlarged preview with actual dimensions and a superscript detail. Verify links, open ends and print exports. Report every affected object.
+> Create Conventions, Elements and Examples on open canvases. Put each source from the JSON masters field directly on Elements once. Preserve each local origin, port map and ink. Draw optional filled bodies with their specified outline and fill. Leave empty port maps empty for markers. Keep the two arrow strokes separate so their ends stay flat. Rebuild the four saved figures with linked instances, explicit wires and one named vector per complete label. Keep captions outside the export frames. Make three auto-height geometry texts and two aligned notation columns using the values and instructions in SKILL.md. Give every drawing an editable text title. Draw an enlarged preview with actual dimensions and a superscript detail. Verify links, open ends and print exports. Report every affected object.
 
 This recovers the examples and starter conventions. Personal edits, native IDs and the illustrated introduction remain in the live file.
 
@@ -39,7 +39,7 @@ This recovers the examples and starter conventions. Personal edits, native IDs a
 | Topic | Next addition | Acceptance check |
 | --- | --- | --- |
 | Getting started | One original sketch beside its editable result | A new user can reproduce it in a separate account. |
-| Notation | Isometries, boundary marks and a mixed canonical example | Roles and orientations survive a change of notation. |
+| Notation | A mixed canonical example using the isometries and boundary marks | Roles and orientations survive a change of notation. |
 | Math | Rules, repeated glyphs and aligned displays | Each case has a tested anchor or a documented native TeX alternative. |
 | Performance | A larger manuscript with a repeated single-label edit | Report label time, paper time and bytes separately against the actual old workflow. |
 | Distribution | Choose terms for code and artwork, document attribution and test a clean duplicate | State the rights actually granted. No license has been selected in this starter. |

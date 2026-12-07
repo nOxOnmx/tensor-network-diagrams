@@ -8,6 +8,20 @@ Duplicate the [Figma file](https://www.figma.com/design/oIvclyNIusyHzwLDZ6hzMz?n
 2. **Elements** displays each reusable component once. Place an instance to draw. Edit the component to update linked uses. Duplicate the component when you want an independent shape.
 3. **Examples** contains four editable figures at their original print scale. Duplicate a figure or begin in open space. Keep descriptions outside the transparent export frame.
 
+**Your instructions take priority over all conventions in the file.** You can specify a different shape, spacing, symbol or export style for one drawing. The assistant keeps that exception local unless you ask to change the shared rule.
+
+## Choose an element
+
+The [Elements canvas](https://www.figma.com/design/oIvclyNIusyHzwLDZ6hzMz?node-id=2-5) has one editable source for each shape and port arrangement. Read its description for the origin and local port coordinates. The compact sources use a `48*48` frame. At half scale, a standard site spans 20 units between virtual ports. Choose the scale from the drawing or your explicit instructions. Measure specialized shapes at their actual ports.
+
+| Family | Placement |
+| --- | --- |
+| Isometries | Choose left or right, kept or shaded discarded space, and the required physical leg orientation. Check conjugation against the expression. |
+| Centers and singular values | Use the circle for a site center, the oval for a bond center and the diamond for singular values when following these symbols. The diamond without legs fits between the two shortened isometries. |
+| Operators and environments | Match the square body and the spacing between the three environment ports to the drawing. Compact environments have 20-unit port spacing at source size. The saved print example uses 40. |
+| Identities | Choose an arc by side and port separation. The two straight identities span 40 or 48 units at source size. |
+| Markers | Place the boundary cross or arrow tip on the existing leg. Neither adds a contracted index. |
+
 ## Give an assistant access
 
 Use [SKILL.md](SKILL.md) as project instructions. A client that accepts directory skills can use the checkout as the skill directory. Otherwise attach the Markdown directly. Give the assistant the exact link to your copy, permission to edit it and a local TeX renderer for new formulas. Verify that the instances in `pair` link to the component in your copy.

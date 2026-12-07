@@ -11,7 +11,34 @@ import kit
 import labels
 
 
+def check_elements():
+    """Exercise every standalone SVG and the specialized bond-insertion ports."""
+    assert len(kit.masters) == 34
+    for name, m in kit.masters.items():
+        w, h = m["size"]
+        assert all(0 <= x <= w and 0 <= y <= h for x, y in m["ports"].values()), name
+        assert bool(m["ports"]) != name.startswith("marker/"), name
+        svg = kit.svg(m["size"], kit.shape(m))
+        assert all(len(child) == 0 for child in ET.fromstring(svg)), name
+        with pdf.open(stream=svg.encode(), filetype="svg") as doc:
+            assert any(doc[0].get_pixmap(alpha=True).samples[3::4]), name
+    insertion = {
+        "nodes": {
+            "a": ("isometry/left/bond-insert", 24, 24),
+            "s": ("bond/singular-values-body", 44, 24),
+            "b": ("isometry/right/bond-insert", 64, 24),
+        },
+        "joins": ["a.R s.L", "s.R b.L"],
+        "free": "a.L a.P b.P b.R",
+        "labels": [],
+        "size": (88, 48),
+    }
+    assert not kit.layout(insertion, {})["wires"]
+    print("Checked all element SVGs, marker anchors and bond insertion.")
+
+
 def check():
+    check_elements()
     with tempfile.TemporaryDirectory() as temp, patch.object(labels, "CACHE", Path(temp)):
         inputs = [s for e in kit.examples.values() for _, s, *_ in e["labels"]]
         with patch.object(labels.subprocess, "run", wraps=labels.subprocess.run) as run:
