@@ -1,4 +1,4 @@
-% Compile this file directly. The four small PDFs are ready to include.
+% Compile this file directly. The five small PDFs are ready to include.
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=23mm]{geometry}
 \usepackage[T1]{fontenc}
@@ -13,12 +13,12 @@
 \newcommand{\smallcapline}[1]{{\sffamily\bfseries\small\color{accent}#1}}
 \newcommand{\divider}{\par\noindent{\color{line}\rule{\linewidth}{0.5pt}}\par}
 \newcommand{\example}[4]{%
-  \par\vspace{4mm}
+  \par\vspace{2.8mm}
   \begin{minipage}[c]{.32\linewidth}\centering\includegraphics{examples/#1.pdf}\end{minipage}%
   \hfill\begin{minipage}[c]{.64\linewidth}\raggedright
   \smallcapline{#2}\hfill{\small\ttfamily\color{muted}#1.pdf}\par\smallskip
   {\large\bfseries #3}\par\smallskip #4
-  \end{minipage}\par\vspace{4mm}}
+  \end{minipage}\par\vspace{2.8mm}}
 \begin{document}
 \color{ink}
 \smallcapline{TNKIT \quad / \quad PRINT EXAMPLES}\hfill
@@ -27,23 +27,28 @@
 \vspace{5mm}
 {\fontsize{27}{31}\selectfont Tensor Network Diagram Kit\par}
 \vspace{2mm}
-These four figures are shown at their intended print size. Each diagram is one
+These five figures are shown at their intended print size. Each diagram is one
 vector PDF. The manuscript can reuse it until the drawing changes.\par
 \medskip
 \divider
-\example{pair}{01 \quad OPEN FRAGMENT}{Join two sites}{
+\example{reference}{01 \quad LEFT ENVIRONMENT}{Place bodies on shared ports}{
+The bra and ket are one site spacing apart. The oval covers the shared virtual
+port. Each square covers a physical junction. The left environment joins all
+three rows. Four ends remain open.}
+\divider
+\example{pair}{02 \quad OPEN FRAGMENT}{Join two sites}{
 The virtual legs meet at their tips. The shared bond carries one label,
 $\gamma_1$. Both physical legs and the two outer virtual legs remain open.}
 \divider
-\example{wide}{02 \quad SPACING}{Change the notation and pitch}{
-The site symbol changes from $M$ to $X$. Moving the centers from 40 to 56
+\example{wide}{03 \quad SPACING}{Change the notation and pitch}{
+The site symbol changes from $T$ to $X$. Moving the centers from 40 to 56
 canvas units apart leaves a gap of 16. One straight segment closes it.}
 \divider
-\example{prefix}{03 \quad LABEL EDIT}{Keep the nucleus in place}{
+\example{prefix}{04 \quad LABEL EDIT}{Keep the main letter in place}{
 Replace only $X_2$ with $-A_{\ell+1}^{\dagger}$. The letter $A$ stays
 centered over the second site as the sign and scripts extend to either side.}
 \divider
-\example{sandwich}{04 \quad CLOSED CONTRACTION}{Read the three rows}{
+\example{sandwich}{05 \quad CLOSED CONTRACTION}{Read the three rows}{
 The upper row carries the conjugated site tensor, the middle row carries
 the operator $W$, and the lower row carries the ket. The environments
 $L$ and $R$ close the network. All eight pairs of ports meet.}
@@ -59,5 +64,5 @@ export, run \texttt{compact.py} once or include the original at scale 0.75.
 Applying both reductions makes the labels too small.\par
 \vfill
 {\footnotesize\sffamily\color{muted}TNKit print convention \quad
-1 canvas unit = 0.75 PDF points \quad / \quad Labels use Latin Modern at 10.95 TeX points.}
+1 canvas unit = 0.75 PDF points \quad / \quad Main glyphs fit a 10 by 10 unit box.}
 \end{document}

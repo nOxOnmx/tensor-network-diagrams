@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import xml.etree.ElementTree as ET
+from itertools import accumulate
 from pathlib import Path
 
 import pymupdf as pdf
@@ -42,6 +43,7 @@ def outline(page):
     root = ET.fromstring(page.get_svg_image(text_as_path=True))
     paths = {p.get("id"): p.get("d") for p in root.findall("./{*}defs/{*}path")}
     pen = RecordingPen()
+    ends = []
     for use in root:
         if use.tag.endswith("}defs"):
             continue
@@ -53,22 +55,69 @@ def outline(page):
         a, b, c, d, x, y = map(float, t[7:-1].replace(",", " ").split())
         key = use.attrib["{http://www.w3.org/1999/xlink}href"][1:]
         parse_path(paths[key], TransformPen(pen, tuple(SCALE * v for v in (a, b, c, d, x, y))))
+        ends.append(len(pen.value))
     bounds = BoundsPen(None)
     pen.replay(bounds)
     if not bounds.bounds:
         raise ValueError("Empty label")
     x0, y0, x1, y1 = bounds.bounds
-    # Close every filled contour. Figma can discard implicit closures inside letters.
-    ops = {"moveTo": "M", "lineTo": "L", "curveTo": "C", "closePath": "Z", "endPath": "Z"}
-    path = "".join(
-        ops[k] + " ".join(num(x - x0) + " " + num(y - y0) for x, y in pts) for k, pts in pen.value
-    )
+    paths = []
+    start = 0
+    for end in ends:
+        paths.append(path_string(pen.value[start:end], x0, y0))
+        start = end
+    path = "".join(paths)
     anchors = [
         [round(SCALE * (box[0] + box[2]) / 2 - x0, 4), round(SCALE * origin[1] - y0, 4)]
         for span in page.get_texttrace()
         for _, _, origin, box in span["chars"]
     ]
-    return {"d": path, "w": round(x1 - x0, 3), "h": round(y1 - y0, 3), "anchors": anchors}
+    return {
+        "d": path,
+        "ends": list(accumulate(map(len, paths))),
+        "w": round(x1 - x0, 3),
+        "h": round(y1 - y0, 3),
+        "anchors": anchors,
+    }
+
+
+def path_string(ops, x0, y0):
+    # Explicitly close contours so Figma retains the holes in letters.
+    tags = {"moveTo": "M", "lineTo": "L", "curveTo": "C", "closePath": "Z", "endPath": "Z"}
+    return "".join(
+        tags[k] + " ".join(num(x - x0) + " " + num(y - y0) for x, y in pts)
+        for k, pts in ops
+    )
+
+
+def fitted(shape, glyph=1, superscript=None, main=10, script=4, offset=(6, 6)):
+    """Fit two ink boxes. Glyph numbers start at one. Positive offsets go right and up."""
+    ends = [0] + shape["ends"]
+    if len(ends) != len(shape["anchors"]) + 1 or not 1 <= glyph < len(ends):
+        raise ValueError("Check glyph order before applying drawing sizes")
+    if superscript is not None and (not 1 <= superscript < len(ends) or glyph == superscript):
+        raise ValueError("Choose a separate superscript glyph")
+    paths = [shape["d"][a:b] for a, b in zip(ends, ends[1:])]
+
+    def metrics(path, limit):
+        bounds = BoundsPen(None)
+        parse_path(path, bounds)
+        x, y, u, v = bounds.bounds
+        return (x + u) / 2, (y + v) / 2, limit / max(u - x, v - y)
+
+    cx, cy, scale = metrics(paths[glyph - 1], main)
+    pen = RecordingPen()
+    for i, path in enumerate(paths, 1):
+        k, dx, dy = scale, -cx * scale, -cy * scale
+        if i == superscript:
+            x, y, k = metrics(path, script)
+            dx, dy = offset[0] - x * k, -offset[1] - y * k
+        parse_path(path, TransformPen(pen, (k, 0, 0, k, dx, dy)))
+    bounds = BoundsPen(None)
+    pen.replay(bounds)
+    x, y, u, v = bounds.bounds
+    baseline = (shape["anchors"][glyph - 1][1] - cy) * scale
+    return dict(d=path_string(pen.value, x, y), w=u - x, h=v - y, ax=-x, ay=baseline - y)
 
 
 def render(expressions):
@@ -124,8 +173,14 @@ if __name__ == "__main__":
     p.add_argument("tex", help="Trusted math without dollar signs. Use -- before a leading minus.")
     p.add_argument("--anchor", type=int, default=1, help="One-based glyph, default 1")
     p.add_argument("--json", action="store_true", help="Emit path and anchor for a native vector")
+    p.add_argument("--fit", action="store_true", help="Fit the main glyph to the starter 10*10 box")
+    p.add_argument("--superscript", type=int, help="Fit this one-based script glyph at (6, 6)")
     args = p.parse_args()
-    s = anchored(render([args.tex])[args.tex], args.anchor)
+    shape = render([args.tex])[args.tex]
+    if args.fit or args.superscript is not None:
+        s = fitted(shape, args.anchor, args.superscript)
+    else:
+        s = anchored(shape, args.anchor)
     if args.json:
         print(json.dumps(s))
     else:

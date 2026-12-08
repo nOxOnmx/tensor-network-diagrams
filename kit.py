@@ -1,11 +1,11 @@
-"""Reusable tensor elements and four small print fixtures."""
+"""Reusable tensor elements and small print fixtures."""
 
 import json
 from pathlib import Path
 
 import pymupdf as pdf
 
-from labels import anchored, num, render
+from labels import fitted, num, render
 
 ROOT = Path(__file__).resolve().parent
 BUILD = ROOT / "build"
@@ -13,108 +13,115 @@ INK = "#17191a"
 WIDTH = 0.8
 
 
-def master(size, origin, ports, wire, dot=None):
-    return {"size": size, "origin": origin, "ports": ports, "wire": wire, "dot": dot}
+# All local frames span 40 units. Ports are attachment points measured from
+# the top left. On a shared port the body's center covers the touching legs.
+CENTER = (20, 20)
+LR = {"L": (0, 20), "R": (40, 20)}
+JOINT = {"L": CENTER, "R": CENTER}
+masters = {}
 
 
-# Ports are in local frame coordinates, measured right and down. The arc's
-# origin is the middle exit. Its outer dot is the body of the environment.
-LR = {"L": (4, 24), "R": (44, 24)}
-masters = {
-    "site/down": master(
-        (48, 48), (24, 24), dict(LR, P=(24, 44)), "M4 24 L44 24 M24 24 L24 44", (24, 24)
-    ),
-    "site/up": master(
-        (48, 48), (24, 24), dict(LR, P=(24, 4)), "M4 24 L44 24 M24 24 L24 4", (24, 24)
-    ),
-    "bond/center": master(
-        (48, 48), (24, 24), LR, "M4 24 L17 24 M31 24 L44 24 M17 17 L31 17 L31 31 L17 31 Z"
-    ),
-    "operator/mpo": master(
-        (48, 48),
-        (24, 24),
-        dict(LR, U=(24, 4), D=(24, 44)),
-        "M4 24 L14 24 M34 24 L44 24 M24 4 L24 14 M24 34 L24 44 M14 14 L34 14 L34 34 L14 34 Z",
-    ),
-    "environment/left": master(
-        (32, 88),
-        (26, 44),
-        {"B": (26, 4), "W": (26, 44), "K": (26, 84)},
-        "M26 4 C14.954 4 6 21.909 6 44 C6 66.091 14.954 84 26 84 M6 44 L26 44",
-        (6, 44),
-    ),
-    "environment/right": master(
-        (32, 88),
-        (6, 44),
-        {"B": (6, 4), "W": (6, 44), "K": (6, 84)},
-        "M6 4 C17.046 4 26 21.909 26 44 C26 66.091 17.046 84 6 84 M26 44 L6 44",
-        (26, 44),
-    ),
+def put(name, ports, wire="", body="", fill="#ffffff", dot=None, origin=CENTER):
+    m = dict(size=(40, 40), origin=origin, ports=ports, wire=wire, dot=dot)
+    if body:
+        m.update(body=body, fill=fill)
+    masters[name] = m
+
+
+put("site/down", dict(LR, P=(20, 40)), "M0 20 L40 20 M20 20 L20 40", dot=CENTER)
+put("site/up", dict(LR, P=(20, 0)), "M0 20 L40 20 M20 20 L20 0", dot=CENTER)
+put("site/center", dict(LR, P=(20, 40)), "M0 20 L12 20 M28 20 L40 20 M20 28 L20 40",
+    "M28 20 C28 24.418 24.418 28 20 28 C15.582 28 12 24.418 12 20 "
+    "C12 15.582 15.582 12 20 12 C24.418 12 28 15.582 28 20 Z")
+put("bond/center", JOINT, body="M13 13 L27 13 L27 27 L13 27 Z")
+put("bond/center-oval", JOINT, body=(
+    "M28 20 C28 22.209 24.418 24 20 24 C15.582 24 12 22.209 12 20 "
+    "C12 17.791 15.582 16 20 16 C24.418 16 28 17.791 28 20 Z"))
+# Physical legs belong to the neighboring sites. Draw the opaque square last.
+for role, half in (("operator/mpo", 8), ("operator/mpo-compact", 5)):
+    a, b = 20 - half, 20 + half
+    put(role, dict(LR, U=CENTER, D=CENTER), f"M0 20 L{a} 20 M{b} 20 L40 20",
+        f"M{a} {a} L{b} {a} L{b} {b} L{a} {b} Z")
+
+for side, dx in (("left", -1), ("right", 1)):
+    name = "isometry/" + side
+    for suffix, dy in (("", 1), ("/conjugate", -1)):
+        py = 20 + 20 * dy
+        legs = f"M0 20 L40 20 M20 20 L20 {py}"
+        diagonal = f"M{20 + 10 * dx} 20 L20 {20 + 10 * dy}"
+        put(name + suffix, dict(LR, P=(20, py)), legs + " " + diagonal)
+        # The two short sides of the filled triangle already draw these wires.
+        corner = 20 + 10 * dx
+        cut = f"M0 20 L{min(corner, 20)} 20 M{max(corner, 20)} 20 L40 20 M20 {20+10*dy} L20 {py}"
+        put(name + "/discarded" + suffix, dict(LR, P=(20, py)), cut,
+            diagonal + " L20 20 Z", "#b3b3b3")
+
+    # The optional tip-to-tip assembly keeps 40-unit site spacing too.
+    left, right = (0, 32) if dx < 0 else (8, 40)
+    put(name + "/bond-insert", {"L": (left, 20), "R": (right, 20), "P": (20, 40)},
+        f"M{left} 20 L{right} 20 M20 20 L20 40 M{20 + 10 * dx} 20 L20 30")
+
+    for role, radius in (("projector", 4), ("overlap", 20)):
+        top, bottom = 20 - radius, 20 + radius
+        outer = 20 + dx * radius
+        k = 0.55228475 * radius
+        cx = num(20 + dx * k)
+        arc = (f"M20 {top} C{cx} {top} {outer} {num(20-k)} {outer} 20 "
+               f"C{outer} {num(20+k)} {cx} {bottom} 20 {bottom}")
+        put(f"identity/{role}-{side}", {"U": (20, top), "D": (20, bottom)}, arc)
+
+    # The three exits meet bra, operator and ket at y = 0, 20 and 40.
+    ports = {"B": (20, 0), "W": CENTER, "K": (20, 40)}
+    x, tip = 20 + 17 * dx, 20 + 10 * dx
+    cx = num(20 + dx * 17 * 0.55228475)
+    arc = (f"M20 0 C{cx} 0 {x} 8.954305 {x} 20 "
+           f"C{x} 31.045695 {cx} 40 20 40 M{x} 20 L20 20")
+    put(f"environment/{side}-compact", ports, arc, dot=(x, 20))
+    bend = num(x - dx * 7 / 3)
+    put(f"environment/{side}", ports,
+        f"M20 0 L{tip} 0 C{bend} 0 {x} 2.333333 {x} 7 L{x} 33 "
+        f"C{x} 37.666667 {bend} 40 {tip} 40 L20 40 "
+        f"M{x} 13 L{tip} 20 L{x} 27 M{tip} 20 L20 20")
+
+diamond = "M12 20 L20 12 L28 20 L20 28 Z"
+put("bond/singular-values", LR, "M0 20 L12 20 M28 20 L40 20", diamond)
+put("bond/singular-values-body", {"L": (12, 20), "R": (28, 20)}, body=diamond)
+for h in (10, 20):
+    put(f"identity/physical-{2*h}", {"U": (20, 20-h), "D": (20, 20+h)},
+        f"M20 {20-h} L20 {20+h}")
+
+lo, hi = "18.585786", "21.414214"
+put("marker/boundary", {}, f"M{lo} {lo} L{hi} {hi} M{lo} {hi} L{hi} {lo}")
+for direction, a, b in (("up", (lo, hi), (hi, hi)), ("down", (lo, lo), (hi, lo)),
+                        ("left", (hi, lo), (hi, hi)), ("right", (lo, lo), (lo, hi))):
+    put("marker/direction-" + direction, {}, f"M20 20 L{a[0]} {a[1]} M20 20 L{b[0]} {b[1]}")
+
+
+# This drawing also drives the unlabelled reference and the enlarged Figma
+# preview. Order matters. Insert opaque bodies after the legs that meet there.
+reference = {
+    "size": (112, 60),
+    "nodes": {
+        "left": ("environment/left", 26, 30),
+        "braL": ("isometry/left", 46, 10),
+        "braR": ("isometry/right", 86, 10),
+        "ketL": ("isometry/left/discarded/conjugate", 46, 50),
+        "open": ("identity/physical-20", 86, 40),
+        "bond": ("bond/center-oval", 66, 10),
+        "wL": ("operator/mpo-compact", 46, 30),
+        "wR": ("operator/mpo-compact", 86, 30),
+    },
+    "joins": [
+        "left.B braL.L", "left.W wL.L", "left.K ketL.L",
+        "braL.R bond.L", "bond.R braR.L", "wL.R wR.L",
+        "braL.P wL.U", "wL.D ketL.P", "braR.P wR.U", "wR.D open.U",
+    ],
+    "free": "braR.R wR.R ketL.R open.D",
+    "labels": [],
 }
 
 
-def add_elements():
-    """Keep each shape once, with port positions in its own local coordinates."""
-
-    def put(name, ports, wire="", body="", fill="#ffffff", dot=None):
-        m = master((48, 48), (24, 24), ports, wire, dot)
-        if body:
-            m.update(body=body, fill=fill)
-        masters[name] = m
-
-    for side, dx in (("left", -1), ("right", 1)):
-        name = "isometry/" + side
-        for suffix, dy in (("", 1), ("/conjugate", -1)):
-            ports = dict(LR, P=(24, 24 + 20 * dy))
-            legs = f"M4 24 L44 24 M24 24 L24 {ports['P'][1]}"
-            diagonal = f"M{24 + 10 * dx} 24 L24 {24 + 10 * dy}"
-            put(name + suffix, ports, legs + " " + diagonal)
-            put(name + "/discarded" + suffix, ports, legs, diagonal + " L24 24 Z", "#b3b3b3")
-        left, right = (4, 36) if dx < 0 else (12, 44)
-        put(name + "/bond-insert", {"L": (left, 24), "R": (right, 24), "P": (24, 44)},
-            f"M{left} 24 L{right} 24 M24 24 L24 44 M{24 + 10 * dx} 24 L24 34")
-
-        # Each arc runs from the upper port to the lower port, around the outside.
-        for role, radius in (("projector", 4), ("overlap", 20)):
-            top, bottom = 24 - radius, 24 + radius
-            outer = 24 + dx * radius
-            k = 0.55228475 * radius
-            cx = num(24 + dx * k)
-            arc = (f"M24 {top} C{cx} {top} {outer} {num(24-k)} {outer} 24 "
-                   f"C{outer} {num(24+k)} {cx} {bottom} 24 {bottom}")
-            put(f"identity/{role}-{side}", {"U": (24, top), "D": (24, bottom)}, arc)
-            if role == "overlap":
-                put(f"environment/{side}-compact", {"B": (24, 4), "W": (24, 24), "K": (24, 44)},
-                    arc + f" M{outer} 24 L24 24", dot=(outer, 24))
-
-    legs = "M4 24 L16 24 M32 24 L44 24"
-    put("site/center", dict(LR, P=(24, 44)), legs + " M24 32 L24 44",
-        "M32 24 C32 28.418 28.418 32 24 32 C19.582 32 16 28.418 16 24 "
-        "C16 19.582 19.582 16 24 16 C28.418 16 32 19.582 32 24 Z")
-    put("bond/center-oval", LR, legs,
-        "M32 24 C32 26.209 28.418 28 24 28 C19.582 28 16 26.209 16 24 "
-        "C16 21.791 19.582 20 24 20 C28.418 20 32 21.791 32 24 Z")
-    put("operator/mpo-compact", dict(LR, U=(24, 4), D=(24, 44)),
-        legs + " M24 4 L24 16 M24 32 L24 44", "M16 16 L32 16 L32 32 L16 32 Z")
-    diamond = "M16 24 L24 16 L32 24 L24 32 Z"
-    put("bond/singular-values", LR, legs, diamond)
-    put("bond/singular-values-body", {"L": (16, 24), "R": (32, 24)}, body=diamond)
-    for h in (20, 24):
-        put(f"identity/physical-{2*h}", {"U": (24, 24-h), "D": (24, 24+h)},
-            f"M24 {24-h} L24 {24+h}")
-
-    # Markers overlay a leg. Their origin is an anchor and consumes no port.
-    lo, hi = "22.585786", "25.414214"
-    put("marker/boundary", {}, f"M{lo} {lo} L{hi} {hi} M{lo} {hi} L{hi} {lo}")
-    for direction, a, b in (("up", (lo, hi), (hi, hi)), ("down", (lo, lo), (hi, lo)),
-                            ("left", (hi, lo), (hi, hi)), ("right", (lo, lo), (lo, hi))):
-        put("marker/direction-" + direction, {}, f"M24 24 L{a[0]} {a[1]} M24 24 L{b[0]} {b[1]}")
-
-
-add_elements()
-
-
-def pair(letter="M", pitch=40, replace=False):
+def pair(letter="T", pitch=40, replace=False):
     if pitch < 40:
         raise ValueError("Shorten the stubs before placing centers closer than 40")
     x, y = 26, 30
@@ -138,31 +145,26 @@ def pair(letter="M", pitch=40, replace=False):
 
 
 sandwich = {
-    "size": (136, 142),
+    "size": (122, 94),
     "nodes": {
-        "bra": ("site/down", 68, 31),
-        "w": ("operator/mpo", 68, 71),
-        "ket": ("site/up", 68, 111),
-        "left": ("environment/left", 48, 71),
-        "right": ("environment/right", 88, 71),
+        "left": ("environment/left", 41, 47),
+        "right": ("environment/right", 81, 47),
+        "bra": ("site/down", 61, 27),
+        "ket": ("site/up", 61, 67),
+        "w": ("operator/mpo", 61, 47),
     },
     "joins": [
-        "left.B bra.L",
-        "left.W w.L",
-        "left.K ket.L",
-        "bra.R right.B",
-        "w.R right.W",
-        "ket.R right.K",
-        "bra.P w.U",
-        "w.D ket.P",
+        "left.B bra.L", "left.W w.L", "left.K ket.L",
+        "bra.R right.B", "w.R right.W", "ket.R right.K",
+        "bra.P w.U", "w.D ket.P",
     ],
     "free": "",
     "labels": [
-        ("bra", r"M^{*}", 68, 21, 1),
-        ("w", "W", 68, 76, 1),
-        ("ket", "M", 68, 131, 1),
-        ("left", "L", 14, 76, 1),
-        ("right", "R", 122, 76, 1),
+        ("bra", r"T^{*}", 61, 18, 1),
+        ("w", "W", 61, 50.5, 1),
+        ("ket", "T", 61, 84, 1),
+        ("left", "L", 12, 50.5, 1),
+        ("right", "R", 110, 50.5, 1),
     ],
 }
 
@@ -192,7 +194,11 @@ def layout(spec, glyphs):
     if sorted(ports) != sorted(spec["free"].split()):
         raise ValueError("Unexpected open ends")
     for owner, tex, x, y, k in spec["labels"]:
-        g = anchored(glyphs[tex], k)
+        script = {r"T^{*}": 2, r"-A_{\ell+1}^{\dagger}": 3}.get(tex)
+        # A full-height star touches the upper corner of T at the specified
+        # center offset. Keep this one glyph inside its box with a visible gap.
+        height = 2.5 if tex == r"T^{*}" else 4
+        g = fitted(glyphs[tex], k, script, script=height)
         dx, dy = round(x - g["ax"], 3), round(y - g["ay"], 3)
         if dx < 0 or dy < 0 or dx + g["w"] > spec["size"][0] or dy + g["h"] > spec["size"][1]:
             raise ValueError(f"Enlarge the export frame for {tex}")
@@ -243,7 +249,8 @@ def compile_kit():
     out.mkdir(exist_ok=True)
     for key, m in masters.items():
         (BUILD / (key.replace("/", "-") + ".svg")).write_text(svg(m["size"], shape(m)))
-    for key, fig in figs.items():
+    preview = layout(reference, {})
+    for key, fig in dict(figs, reference=preview).items():
         items = artwork(fig)
         (BUILD / (key + ".svg")).write_text(svg(fig["size"], items))
         # Write at paper size. Strip the converter metadata and empty resources.
@@ -260,9 +267,9 @@ def compile_kit():
                 target.write_bytes(data)
     # A temporary transport for tools that can create native components.
     (BUILD / "kit.json").write_text(
-        json.dumps({"ink": INK, "stroke": WIDTH, "masters": masters, "examples": figs})
+        json.dumps({"ink": INK, "stroke": WIDTH, "masters": masters, "examples": figs, "reference": preview})
     )
-    print(f"{len(masters)} masters, {len(figs)} figures, {len(glyphs)} distinct labels")
+    print(f"{len(masters)} elements, {len(figs)} examples, one reference, {len(glyphs)} distinct labels")
 
 
 if __name__ == "__main__":

@@ -4,7 +4,7 @@
 
 Duplicate the [Figma file](https://www.figma.com/design/oIvclyNIusyHzwLDZ6hzMz?node-id=0-1). Keep its URL with your project. Only the introduction has a fixed layout. You can add drawings anywhere on the canvas.
 
-1. **Conventions** contains three geometry texts and a two-column notation list. Type dimensions as `5*5`. Add an object and its preferred symbol on the left. On the matching line at right, enter a fallback or `-` when none is available. Explicit local choices take priority.
+1. **Conventions** contains three geometry texts and a two-column notation list. Type dimensions as `20*20`. Add an object and its preferred symbol on the left. On the matching line at right, enter a fallback or `-` when none is available. Explicit local choices take priority.
 2. **Elements** displays each reusable component once. Place an instance to draw. Edit the component to update linked uses. Duplicate the component when you want an independent shape.
 3. **Examples** contains four editable figures at their original print scale. Duplicate a figure or begin in open space. Keep descriptions outside the transparent export frame.
 
@@ -12,15 +12,33 @@ Duplicate the [Figma file](https://www.figma.com/design/oIvclyNIusyHzwLDZ6hzMz?n
 
 ## Choose an element
 
-The [Elements canvas](https://www.figma.com/design/oIvclyNIusyHzwLDZ6hzMz?node-id=2-5) has one editable source for each shape and port arrangement. Read its description for the origin and local port coordinates. The compact sources use a `48*48` frame. At half scale, a standard site spans 20 units between virtual ports. Choose the scale from the drawing or your explicit instructions. Measure specialized shapes at their actual ports.
+The [Elements canvas](https://www.figma.com/design/oIvclyNIusyHzwLDZ6hzMz?node-id=2-5) has one editable source for each shape and port arrangement. Read its description for the origin and local port coordinates. Each transparent footprint is `40*40`, centered at `(20, 20)`. Standard legs reach 20 units from a site center. The body limit is `20*20`. Wires and environment spans can fill the footprint. Measure specialized shapes at their named ports.
 
 | Family | Placement |
 | --- | --- |
 | Isometries | Choose left or right, kept or shaded discarded space, and the required physical leg orientation. Check conjugation against the expression. |
-| Centers and singular values | Use the circle for a site center, the oval for a bond center and the diamond for singular values when following these symbols. The diamond without legs fits between the two shortened isometries. |
-| Operators and environments | Match the square body and the spacing between the three environment ports to the drawing. Compact environments have 20-unit port spacing at source size. The saved print example uses 40. |
-| Identities | Choose an arc by side and port separation. The two straight identities span 40 or 48 units at source size. |
+| Centers and singular values | Center a bond square or oval where two virtual tips meet. The singular-value diamond without legs fits between the two shortened isometries at their inner tips. |
+| Operators and environments | Center the square at the shared physical port. Place the opaque body over the legs. Environment exits follow bra, MPO and ket at intervals of 20. |
+| Identities | Choose an arc by side and port separation. A full physical connection spans 40. An open half leg spans 20. |
 | Markers | Place the boundary cross or arrow tip on the existing leg. Neither adds a contracted index. |
+
+## Read the reference
+
+Copy the [actual-size drawing](https://www.figma.com/design/oIvclyNIusyHzwLDZ6hzMz?node-id=75-82) or inspect its [measurements](https://www.figma.com/design/oIvclyNIusyHzwLDZ6hzMz?node-id=38-43). Both use the same eight components. The two site centers on the bra are one site spacing apart. The ket is one site spacing below the bra. With a spacing of 40 the virtual junction lies 20 to the right of the first site. The physical junctions lie 20 below their sites. This is the meaning of `PORT`. The bond and MPO bodies add no spacing.
+
+The left environment connects all three rows. Four ends remain free. Follow the bra and MPO to the right, the first ket to the right and the second physical leg down. The gray triangle marks a discarded space. The [clean PDF](examples/reference.pdf) omits dimension guides.
+
+## Choices still open
+
+These are choices in the supplied drawings. Explicit instructions and local edits take priority. Report assumptions when applying a convention that leaves a choice open.
+
+| Topic | What the examples use | Still unspecified |
+| --- | --- | --- |
+| Bodies | Site dot diameter 4, triangle sides 10, oval `16*8`, square bond 14, MPO squares 10 or 16 | Which variant to prefer, exact sizes by role and how they scale with spacing |
+| Ink | Stroke 0.8, dark ink, white opaque centers and gray discarded triangles | Scaling of strokes and markers, colored backgrounds and crossing style |
+| Labels | Site baseline -9 and bond baseline +12. The lower ket label sits outside the network. W is inside the square. | Lower and interior label anchors, subscript boxes, clearance and long-index handling |
+| Superscripts | The center stays 6 right and 6 up. In the closed example the star on T is 2.5 high inside its `4*4` limit to avoid touching T. | Which dimension to relax if prescribed glyphs collide |
+| Notation | Ten roles have preferred symbols. A dash is an intentional absence of a fallback. | Symbols for discarded tensors, singular values and boundary indices, and when to display conjugation, transpose or adjoint marks |
 
 ## Give an assistant access
 
@@ -34,7 +52,7 @@ The [enlarged preview](https://www.figma.com/design/oIvclyNIusyHzwLDZ6hzMz?node-
 
 | Request | Expected result |
 | --- | --- |
-| “M already denotes a matrix in this derivation. Add two site tensors and label their shared bond.” | The sites use X. The bond keeps γ if free. The assistant reports the conflict over M and the affected labels. |
+| “T already denotes a matrix in this derivation. Add two site tensors and label their shared bond.” | The sites use X. The bond keeps γ if free. The assistant reports the conflict over T and the affected labels. |
 | “Change only the second label in my copy of wide to `-A_{\ell+1}^{\dagger}`.” | A stays over the second site. A bond label moved by hand stays in place. |
 | “Shorten the legs of the shared downward site.” | The assistant checks every linked use, repairs affected connections, preserves overrides and lists figures and exports by name. |
 

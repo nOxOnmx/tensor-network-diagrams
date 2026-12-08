@@ -7,14 +7,16 @@ The [repository](https://github.com/nOxOnmx/tensor-network-diagrams) contains th
 1. Verify [viewer access](https://help.figma.com/hc/en-us/articles/360040531773-Share-files-and-prototypes) and [permission to copy](https://help.figma.com/hc/en-us/articles/360040045574-Restrict-copying-and-sharing-on-files) with a separate account. Check both directions of the repository and template links.
 2. Duplicate the file. Confirm that each of the 34 shapes appears once on Elements and its instances resolve locally. Run the three edits in [GUIDE.md](GUIDE.md) in the duplicate.
 3. In the duplicate, move a caption and a bond label by hand between assistant edits. Check that both moves survive. Change a shared port and verify the named impact report, including scaled instances, manual overrides and saved PDFs. Repeat an unchanged operation and check the zero-change report.
-4. Reserve M for another role. Check that only the site symbol falls back to X and that the report names both meanings. Then reserve X as well and verify the unresolved report. Test a row with `-`, repeated use of the same bond, mismatched column lengths and a manual override. Check titles at two zoom levels and ensure the enlarged measurements stay out of print exports.
+4. Reserve T for another role. Check that only the site symbol falls back to X and that the report names both meanings. Then reserve X as well and verify the unresolved report. Test a row with `-`, repeated use of the same bond, mismatched column lengths and a manual override. Check titles at two zoom levels and ensure the enlarged measurements stay out of print exports.
 5. Review reuse terms before announcing a release.
 
 ## What the starter verifies
 
-The four example frames contain **11 instances** linked to local components and **14 label vectors** from **11 distinct expressions**. Each label is a direct child of its drawing frame. The four paper PDFs each have one content stream, zero nested form objects and zero raster images.
+The four example frames contain **11 instances** linked to local components and **14 label vectors** from **11 distinct expressions**. Each label is a direct child of its drawing frame. The additional left-environment reference uses eight instances and no labels. Its enlarged view uses eight linked copies and the body detail uses one. The five paper PDFs each have one content stream, zero nested form objects and zero raster images.
 
-The following measurements come from the same four drawings and one-page `paper.tex`. The original Figma exports were included at scale 0.75. Both other sets were used at natural size. The runs alternated between methods on the same host with pdfTeX 1.40.26. Each median uses 11 runs after one warm-up. Timing includes launching pdfLaTeX and writing the paper. It excludes preparing artwork.
+### Historical timing sample
+
+The following measurements predate the port update. They cover the earlier four drawings and their one-page `paper.tex`. Rebuild before quoting current sizes or timings. The original Figma exports were included at scale 0.75. Both other sets were used at natural size. The runs alternated between methods on the same host with pdfTeX 1.40.26. Each median uses 11 runs after one warm-up. Timing includes launching pdfLaTeX and writing the paper. It excludes preparing artwork.
 
 | Figure source | Four input PDFs, bytes | Paper build median | Observed range |
 | --- | ---: | ---: | ---: |
@@ -28,9 +30,9 @@ Run `python check.py` to check the tracked examples against freshly rendered out
 
 ## Rebuild the examples offline
 
-Run `python kit.py`. The disposable `build/kit.json` contains the 34 source shapes, ports, four print drawings and label paths. The generated SVGs provide a visual reference. Give the JSON and [SKILL.md](SKILL.md) to an assistant with access to an empty Figma file.
+Run `python kit.py`. The disposable `build/kit.json` contains the 34 source shapes, ports, the unlabelled reference, four labeled drawings and label paths. The generated SVGs provide a visual reference. Give the JSON and [SKILL.md](SKILL.md) to an assistant with access to an empty Figma file.
 
-> Create Conventions, Elements and Examples on open canvases. Put each source from the JSON masters field directly on Elements once. Preserve each local origin, port map and ink. Draw optional filled bodies with their specified outline and fill. Leave empty port maps empty for markers. Keep the two arrow strokes separate so their ends stay flat. Rebuild the four saved figures with linked instances, explicit wires and one named vector per complete label. Keep captions outside the export frames. Make three auto-height geometry texts and two aligned notation columns using the values and instructions in SKILL.md. Give every drawing an editable text title. Draw an enlarged preview with actual dimensions and a superscript detail. Verify links, open ends and print exports. Report every affected object.
+> Create Conventions, Elements and Examples on open canvases. Put each source from the JSON masters field directly on Elements once. Preserve each local origin, port map and ink. Draw optional filled bodies with their specified outline and fill. Leave empty port maps empty for markers. Keep the two arrow strokes separate so their ends stay flat. Rebuild the four saved figures with linked instances, explicit wires and one named vector per complete label. Keep captions outside the export frames. Make three auto-height geometry texts and two aligned notation columns using the values and instructions in SKILL.md. Give every drawing an editable text title. Use the reference field for both the actual-size export and the enlarged drawing. Mark both pitches, shared ports, the body limit and a superscript detail. Verify links, open ends and print exports. Report every affected object.
 
 This recovers the examples and starter conventions. Personal edits, native IDs and the illustrated introduction remain in the live file.
 

@@ -4,7 +4,7 @@
 
 [Open the Figma template](https://www.figma.com/design/oIvclyNIusyHzwLDZ6hzMz?node-id=3-187) · [Drawing guide](GUIDE.md) · [Print example](paper.tex) · [Release checklist](ROADMAP.md)
 
-This is a working prototype. Template access depends on its sharing settings. The four print examples work offline.
+This is a working prototype. Template access depends on its sharing settings. The reference and four print examples work offline.
 
 ## Start a drawing
 
@@ -19,20 +19,21 @@ The starter contains **34 local components**, including kept and discarded isome
 
 ## Inspect the saved print examples
 
-These four drawings retain their individual sizes and symbols when the defaults change. The [conventions preview](https://www.figma.com/design/oIvclyNIusyHzwLDZ6hzMz?node-id=38-43) marks actual dimensions on an enlarged drawing. The assistant updates visible titles with the artwork and checks measurements on the next edit. Your copy can differ.
+The reference uses the same **40-unit spacing** between neighboring sites and between bra and ket. Bond and MPO centers sit on the shared ports. Two practice drawings deliberately use X and a wider spacing. The [conventions preview](https://www.figma.com/design/oIvclyNIusyHzwLDZ6hzMz?node-id=38-43) marks actual dimensions on an enlarged drawing. The assistant updates visible titles with the artwork and checks measurements on the next edit. Your copy can differ.
 
 | Print PDF | Drawing | Check |
 | --- | --- | --- |
-| [Two sites](examples/pair.pdf) | M tensors at pitch 40 with 20-unit legs | Four free legs and a single shared bond label |
+| [Left environment](examples/reference.pdf) | Two sites above two MPO tensors, with one lower site | Ten joins, four open ends and no extra connectors |
+| [Two sites](examples/pair.pdf) | T tensors at pitch 40 with 20-unit legs | Four free legs and a single shared bond label |
 | [Wider spacing](examples/wide.pdf) | X tensors at pitch 56 with a local γ bond label | One 16-unit connector |
 | [Signed label](examples/prefix.pdf) | The second site carries a signed adjoint | A stays over the site, with the minus to its left |
 | [MPO contraction](examples/sandwich.pdf) | Conjugated site, operator and ket between two environments | Eight joined pairs and no open legs |
 
 ## Include a diagram in a paper
 
-Load `graphicx` and use `\includegraphics{examples/pair.pdf}`. Run `pdflatex paper.tex` for all four examples at print size. The sample sheet also uses `geometry`, `xcolor` and Latin Modern. The paper build reads the saved PDFs and makes **zero label-rendering calls**.
+Load `graphicx` and use `\includegraphics{examples/pair.pdf}`. Run `pdflatex paper.tex` for all five drawings at print size. The sample sheet also uses `geometry`, `xcolor` and Latin Modern. The paper build reads the saved PDFs and makes **zero label-rendering calls**.
 
-Export just the transparent figure frame. Choose a legible width for your manuscript. To reproduce the physical scale of the four supplied examples, use one of these routes.
+Export just the transparent figure frame. Choose a legible width for your manuscript. To reproduce the physical scale of the supplied examples, use one of these routes.
 
 - **Direct inclusion.** Use `\includegraphics[scale=.75]{raw.pdf}` for the export scale observed in this template.
 - **Smaller print asset.** Run `python compact.py raw.pdf figure.pdf` once. Include `figure.pdf` at natural size. The helper handles simple single-page Figma path artwork, converts the scale and checks a rendered comparison. It drops document metadata, tagging and the embedded color profile. Keep the original when those matter.
@@ -45,10 +46,10 @@ The optional tools use Python 3.10+ and the packages in `requirements.txt`. Gene
 
 ```sh
 python -m pip install -r requirements.txt
-python labels.py --anchor 2 -- '-A_{\ell+1}^{\dagger}' > label.svg
+python labels.py --fit --anchor 2 --superscript 3 -- '-A_{\ell+1}^{\dagger}' > label.svg
 python check.py
 ```
 
-`python kit.py` rebuilds the four tracked PDFs from the small examples and port definitions in `kit.py`. Identical PDFs keep their modification times. The script also writes disposable SVGs for every element and example, plus a Figma import description, to `build/`. It uses the saved print geometry independently of live Figma conventions. The label helper returns native TeX spacing. Apply any custom glyph sizes and offsets during placement. Use a separate filename for your own work. The ignored `.cache/` holds reusable outlines. Clear it after changing the TeX installation or fonts.
+`python kit.py` rebuilds the five tracked PDFs from the small examples and port definitions in `kit.py`. Identical PDFs keep their modification times. The script also writes disposable SVGs for every element and example, plus a Figma import description, to `build/`. It uses the saved print geometry independently of live Figma conventions. Use `--fit` for the starter main glyph box and `--superscript N` to fit a script separately. Without either option, the helper preserves native TeX spacing. See [choices still open](GUIDE.md#choices-still-open) for local fits. Use a separate filename for your own work. The ignored `.cache/` holds reusable outlines. Clear it after changing the TeX installation or fonts.
 
 **Release status.** Cross-account duplication and reuse terms are pending. See [ROADMAP.md](ROADMAP.md) for the publication steps and remaining documentation.

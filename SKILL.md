@@ -35,7 +35,7 @@ For example, if the file uses site spacing 40 and the user specifies 32 for one 
 | A new independent element | Add one named source on Elements, document its origin and ports, then use instances. Keep existing links intact. |
 | Inspection only | Report differences, dependencies and pending work. Leave the file untouched. |
 
-An edit to a shared element can occur manually between sessions. Check the source geometry against its port description, linked drawings and available previous evidence. Reconcile visible inconsistencies on the next authorized edit. State when prior history is unavailable. A convention change alone leaves the separately named two-site reference at its saved scale.
+An edit to a shared element can occur manually between sessions. Check the source geometry against its port description, linked drawings and available previous evidence. Reconcile visible inconsistencies on the next authorized edit. State when prior history is unavailable. Keep the actual-size reference and its enlarged view consistent. Keep magnification local to the preview. When asked to apply conventions throughout a file, inspect every source and every dependent drawing. Report gaps in the conventions and distinguish example choices from explicit rules.
 
 ### Follow a shared change through the file
 
@@ -56,9 +56,9 @@ Keep one auto-height multiline text per geometry category. Mathematics uses two 
 
 | Block | Starter interpretation |
 | --- | --- |
-| Elements | A site body fits within `5*5`. Ports are 10 units from its center on a transparent `20*20` footprint. Keep specialized port geometry. |
-| Layout | Centers are 40 apart. Site baselines are `-9` from site centers, bond baselines `+12` from wires. Positive canvas y points down. Preserve local displacements. |
-| LaTeX layout | Fit the main glyph proportionally within `5*5` and its superscript within `2*2`. The offset `(3, 3)` places the superscript ink center 3 right and 3 up from the main ink center. Preserve explicit placements. |
+| Elements | Each transparent source occupies `40*40` with local origin `(20, 20)`. A tensor body fits inside `20*20`. A standard site leg reaches 20 units from its center. Wires and environments may span the footprint. Read specialized ports from the source. |
+| Layout | Use one site spacing (40) both horizontally between sites and vertically between bra and ket. PORT means center the bond body on the shared virtual port and the MPO body on the shared physical port. Site baselines are `-9` from site centers, bond baselines `+12` from wires. Positive canvas y points down. Preserve local displacements. |
+| LaTeX layout | Fit the main glyph proportionally inside `10*10` and its superscript inside `4*4`. Offset `(6, 6)` means 6 right and 6 up from the main ink center to the superscript ink center. Inspect the actual contours for contact. Preserve explicit placements. |
 | Mathematical conventions | Read each left-hand object and preferred symbol together with its right-hand fallback. A literal `-` means no fallback. Resolve each row independently. |
 
 ### Resolve and report notation conflicts
@@ -70,37 +70,39 @@ Keep one auto-height multiline text per geometry category. Mathematics uses two 
 
 | Object and preferred symbol | Fallback |
 | --- | --- |
-| Site tensor `M_{i}` | `X_{i}` |
+| Site tensor `T_{i}` | `X_{i}` |
 | Physical index `\sigma_{i}` | `s_{i}` |
 | Bond after site i `\gamma_{i}` | `\alpha_{i}` |
-| MPO tensor `W_{i}` | `-` |
-| Left isometry `A_{i}` | `-` |
-| Right isometry `B_{i}` | `-` |
+| MPO tensor `W_{i}` | `U_{i}` |
+| Left isometry `A_{i}` | `N_{i}` |
+| Right isometry `B_{i}` | `M_{i}` |
 | Site center `C_{i}` | `-` |
 | Bond center `b_{i}` | `-` |
 | Left environment `L` | `-` |
 | Right environment `R` | `-` |
 
-### Refresh the enlarged conventions preview
+### Refresh the reference and the enlarged preview
 
-Compare the live settings and preview on each edit. Update only affected objects in place. Preserve display placement, zoom-independent text titles and manual adjustments. Editing a convention starts no background process.
+Compare the live settings and both views on each edit. Preserve manual positions and ordinary text titles. A convention edit starts no background process.
 
-- Label the drawing and glyph detail with their separate enlargement factors. Show dimensions in original drawing units. Never copy magnified sizes back into conventions. Keep the saved reference at its chosen scale.
-- Mark center spacing, center-to-port length, the remaining connector, signed label baselines, transparent footprint, actual body size and maximum body box. Compute the gap from the two transformed port positions. For the starter, `40 - 10 - 10 = 20`. The dot diameter is 2 within the `5*5` limit.
-- Mark the main and superscript boxes and both center offsets on a separate enlarged glyph. Recompute guides, numbers and labels whenever values or display scales change. Keep text clear of ink, show limits separately from actual sizes and leave all guides out of paper artwork.
+- The reference has eight linked parts. The left environment exits into the bra, MPO and ket, in that order. On the bra, two isometries share an oval bond center. Two operator squares lie halfway down. The left ket triangle is shaded. The second lower physical leg stays open. Check ten joined pairs and four free ends. Keep the actual-size export frame free of titles and measurements.
+- At equal horizontal and vertical pitch, neighboring site legs meet exactly. Measure center spacing on both axes, leg length, body limits and the actual bodies. Label each enlargement factor. The supplied network, body detail and glyph detail use factors 5, 3 and 11. Show original units on all guides. Recompute the guides when geometry changes.
+- Read the live file for choices left open. The [drawing guide](GUIDE.md#choices-still-open) distinguishes example sizes, labels and symbols from defaults. Report any consequential choice, local collision fix or missing convention. Leave an unresolved mathematical assignment open.
 
 ### Choose a source by shape and ports
 
-Use the current Elements page. Reuse a matching local source and scale its instance. Keep a single compact source for each imported geometry. Use the compact versions for new drawings by default. Avoid importing a second size of the same artwork. Scale from the actual port span. For example, use a half-scale instance of a 40-unit site to obtain a 20-unit span. Different port locations can be intentional, including the two environment spacings, the short projector arcs and the longer overlap arcs. Preserve existing print choices unless the user requests a change.
+Use one compact source per geometry on Elements. Preserve its identity when revising it. Use the actual ports and transforms of each instance. Keep the two environment silhouettes, the 8-unit projector arcs, the 40-unit overlap arcs and specialized endpoints distinct.
 
-For a bond insertion, the shortened left isometry, diamond body and shortened right isometry meet at their tips when their centers are 20 source units apart. Scale all three by the same factor. Boundary crosses and direction arrows have anchors and no contraction ports. Keep mathematical labels separate from reusable shapes. Component names describe geometry and leave notation open to the user.
+- For PORT, join neighboring site tips. Put the opaque bond or MPO body above the junction so ink stops visibly at its edges. The two attachment names coincide at the center. Keep the MPO's horizontal operator legs. Avoid duplicate vertical strokes. Match the body fill to the intended paper when specified.
+- For the specialized diamond insertion, the shortened isometries meet the two diamond tips. Adjacent sites stay 40 apart, with the diamond halfway between. A physical segment spans 20 for a half leg or 40 for a full connection. Boundary crosses and direction arrows have anchors and no contraction ports.
+- Leg orientation specifies geometry. Check the algebra before labeling a bra, ket, discarded sector or adjoint. Keep mathematical labels separate from reusable shapes.
 
 ## Connect and label the drawing
 
 1. Identify the contracted pairs and free ends. A crossing alone leaves two lines independent. Leg orientation alone does not imply conjugation. Distinguish conjugation, transpose and adjoint. Check boundary labels against the sketch.
-2. Use actual ports and instance transforms. The saved example site has a 48-square source frame, origin (24,24) and 20-unit legs. A half-scale instance has a 20-unit port span with transparent padding. At pitch 40, two such sites need one 20-unit bridge. Touching ports need no bridge. Resolve overlapping stubs before joining. Match the transformed stroke. Preserve manual bends and open legs.
-3. Keep instances, wires and labels as direct children where practical. Give each instance a short unique name within its drawing. Put each complete expression in **one** filled vector with closed contours, nonzero winding and no stroke. Name it `tex OWNER | EXPRESSION`. Split at the first spaced delimiter only. Keep the full TeX without dollar signs. Examples are `tex a | M_1`, `tex a.R | \gamma_1` and `tex b@2 | -A_{\ell+1}^{\dagger}`. Optional `@N` selects the one-based anchor glyph in drawing order, default 1.
-4. For trusted glyph-only TeX, use the optional sibling `labels.py` or an equivalent local renderer. Batch misses with `labels.render(expressions)`. Calling `labels.anchored(shape, glyph)` gives path `d`, dimensions `w,h` and baseline offsets `ax,ay`. The helper returns native TeX spacing. Apply live size and script placement separately before combining contours. Fit the main glyph alone, keeping signs and indices outside its box. For a custom script, measure its ink bounds separately, scale uniformly and translate its center to the requested offset. Recompute bounds and anchor after combining. Do not add per-glyph layers or embedded logs. Inspect untrusted TeX before rendering and keep private expressions local.
+2. Transform the named ports into drawing coordinates. At pitch 40 the two 20-unit legs meet. The local 56-unit examples need one 16-unit connector. Join only a positive gap, match the transformed stroke and resolve overlaps. Preserve bends and free ends.
+3. Keep instances, wires and labels as direct children where practical. Give each instance a short unique name within its drawing. Put each complete expression in **one** filled vector with closed contours, nonzero winding and no stroke. Name it `tex OWNER | EXPRESSION`. Split at the first spaced delimiter only. Keep the full TeX without dollar signs. Examples are `tex a | T_1`, `tex a.R | \gamma_1` and `tex b@2 | -A_{\ell+1}^{\dagger}`. Optional `@N` selects the one-based anchor glyph in drawing order, default 1.
+4. For trusted glyph-only TeX, batch misses with `labels.render(expressions)` or an equivalent local renderer. Use `labels.fitted(shape, glyph, superscript)` for the starter sizes. The two glyph numbers are one-based in PDF drawing order. Omit the optional superscript number when absent. Supply current limits and offsets if changed. The result gives one path `d`, dimensions `w,h` and anchor offsets `ax,ay`. Place its top left at the target anchor minus these offsets. For native TeX spacing use `labels.anchored(shape, glyph)`. Keep signs and scripts outside the main box. Verify glyph order before applying a fit. The helper handles one independent superscript glyph. Keep private expressions local. Avoid per-glyph layers and embedded logs.
 5. For a new label, align the main glyph on its target baseline. For a replacement, recover the old anchor in frame coordinates using the actual scale, rotation and translation. Map the new anchor to that same point. Preserve local offsets, ink and manual size. If source and ink disagree, check which was edited before replacing anything. A rename alone changes no outline. Leave uncertain hand-drawn paths intact and explain.
 
 ## Verify and always report impact
@@ -115,7 +117,7 @@ End **every operation**, including a no-op, partial result or failure, with an i
 | Dependent changes | Every affected figure and object, separating inherited updates from repairs and regenerated outputs |
 | Preserved | Manual edits, local overrides and checked objects that stayed unchanged |
 | Naming conflicts | For each collision give the scope, competing objects, preferred and fallback names, chosen action, affected locations and any unresolved work. Write “none found” only for checked scope. |
-| Outstanding | Skips, conflicts, stale exports, detached candidates, inaccessible scope and any unverified result |
+| Outstanding | Missing or ambiguous conventions, assumptions made, skips, conflicts, stale exports, detached candidates, inaccessible scope and any unverified result |
 | Verification | Checks performed and their results, including limitations |
 
 Keep the report in the reply. Avoid adding an audit layer, a manifest or a second copy of the drawing to the file.
