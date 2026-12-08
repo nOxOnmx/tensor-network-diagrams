@@ -26,7 +26,7 @@ The user's task is to turn a sketch into a figure, not to configure a design sys
 
 Labels are experimental and off unless marked in the sketch or explicitly requested. Preserve intentional existing labels. Do not populate unlabeled objects from an assumed notation table.
 
-Transcribe the complete expression, including signs, scripts and conjugation marks. Use trusted TeX with the optional sibling `labels.py` or an equivalent capable local renderer. Keep private expressions local; do not execute untrusted TeX. Batch missing expressions when possible. Keep each complete expression as one movable filled vector with closed contours, no stroke and layer name `tex OWNER | EXPRESSION` (split at the first spaced delimiter; no dollar signs). Preserve native TeX spacing, scripts, fraction/radical rules and type size. The helper's `ax, ay` give the ink midpoint and TeX baseline; place at `(x-ax, y-ay)` using the target axis and baseline in local coordinates. On replacement preserve the intended placement and existing offset. A rename alone does not change ink.
+Transcribe the complete expression, including signs, scripts and conjugation marks. Use trusted TeX with the optional [label renderer](advanced/labels.py) or an equivalent capable local renderer. Keep private expressions local; do not execute untrusted TeX. Batch missing expressions when possible. Keep each complete expression as one movable filled vector with closed contours, no stroke and layer name `tex OWNER | EXPRESSION` (split at the first spaced delimiter; no dollar signs). Preserve native TeX spacing, scripts, fraction/radical rules and type size. The helper's `ax, ay` give the ink midpoint and TeX baseline; place at `(x-ax, y-ay)` using the target axis and baseline in local coordinates. On replacement preserve the intended placement and existing offset. A rename alone does not change ink.
 
 Follow live placement rules; move the whole expression before resizing anything. Report illegible handwriting, conflicting meanings or unavailable rendering. Do not invent a label or present an unrendered expression as finished artwork. Continue with the rest of the diagram.
 
@@ -34,12 +34,6 @@ Follow live placement rules; move the whole expression before resizing anything.
 
 Export only the actual-size transparent figure frame as a vector PDF at 1:1. Check page dimensions, clipping and print appearance. Include at natural size with `graphicx`; do not fit or scale the entire drawing. Preview enlargement is not print geometry. If export is unavailable, give the editable frame link and state the limitation.
 
-## Advanced: customize or propagate shared changes
+## Advanced changes (only when needed)
 
-Use this section only for a requested convention, component, style, library or project-wide change (or a shared change whose dependent repair is explicitly in scope). Ordinary sketch conversion does not require these operations.
-
-- **Conventions:** edit the relevant live text block only; preserve the user's notes and layout. Refresh the dimensioned preview and caption, keeping its actual-size reference and enlarged view consistent. Defaults apply to new work; migrate existing drawings only when requested. A local exception does not change the default.
-- **Shared components:** enumerate relevant pages, nested and hidden instances, swaps, scales, overrides and variable/style consumers. Resolve actual links, not just names or visual similarity. Update the source in place; repair affected wires, labels, titles, measurements and export bounds. Preserve protected overrides; flag ambiguous detached copies. For a genuinely new shape, add one source on Elements with its origin and ports.
-- **Verification:** check all affected objects and unintended changes; refresh authorized mapped PDFs or identify stale/inaccessible outputs. A live Figma change does not update a saved PDF. Give a concise but complete impact report identifying affected sources, figures, repairs, preserved exceptions, conflicts and unverified outputs. Defer conflicting shared edits rather than overwrite manual work.
-
-Do not perform project-wide migrations or repairs merely because an unrelated difference is visible. Report a relevant blocker and leave unrelated work intact. Keep audit records in the reply, not as extra drawing layers.
+For requested convention changes, shared-component edits, or project-wide migrations, read [advanced/README.md](advanced/README.md#customization-and-shared-changes) before acting. Ordinary sketch conversion does not require these operations.

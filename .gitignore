@@ -6,6 +6,6 @@ build/
 *.fls
 *.fdb_latexmk
 *.synctex.gz
-/paper.pdf
+/advanced/paper.pdf
 .venv/
 .ruff_cache/
