@@ -1,20 +1,36 @@
-# Publication checks
+# Advanced use and release checks
 
-## Check distribution
+This page is optional. For normal sketch conversion, use the [quick start](README.md).
 
-1. Verify [viewer access](https://help.figma.com/hc/en-us/articles/360040531773-Share-files-and-prototypes) and [permission to copy](https://help.figma.com/hc/en-us/articles/360040045574-Restrict-copying-and-sharing-on-files) from another account. Check the repository and template links in both directions.
-2. Duplicate the [template](https://www.figma.com/design/oIvclyNIusyHzwLDZ6hzMz?node-id=0-1). Confirm the 29 sources resolve locally. Move a caption and one requested formula manually. Change a shared body and check the linked uses, trimmed legs, preserved offsets and impact report.
-3. Try a bare sketch, a single marked expression and ambiguous handwriting. Check that the assistant leaves unmarked objects unlabeled, preserves the supplied symbols and reports ambiguity.
-4. Review reuse terms before announcing a release.
+## Customize a copy
 
-## Verify the print files
+Edit the relevant text on Conventions or ask the assistant for a local exception. The live file is the authority for geometry, ports, spacing and notation; examples are references. A convention change applies to new drawings unless you request a migration. Shared component edits can affect linked drawings; ask the assistant to propagate them and check the preview, connections, local overrides and saved PDFs. See the advanced section of [SKILL.md](SKILL.md).
 
-Run `python kit.py`, `python check.py` and `pdflatex -recorder paper.tex`. The offline test covers 29 source shapes, touching tips, wider and narrower spacing, the shared bond and MPO ports, projector alignment, TeX caching and six transparent print files. The label test includes a fraction with a radical.
+## Optional local tools and print fixtures
 
-For a template revision, also compare fresh native exports with the offline PDFs at identical page dimensions. Check manual edits, leg switches, local wire endpoints, fill colors, clearances and title placement. Verify that optional compression preserves the dimensions, transparency and outlines. Check the paper inputs in `paper.fls`. The build reads the saved PDFs directly.
+Python 3.10+ and [requirements.txt](requirements.txt) are needed only to run the optional helpers. New TeX outlines also require pdfLaTeX, Latin Modern and AMS math packages. Use trusted TeX only; disabling shell escape alone is not a sandbox.
 
-## Rebuild a copy
+```sh
+python -m pip install -r requirements.txt
+python labels.py -- '-A_{\ell+1}^{\dagger}' > label.svg
+python kit.py
+python check.py
+pdflatex -recorder paper.tex
+```
 
-The disposable `build/kit.json` contains sources and examples. A source's roots and ports delimit each separately switchable leg. An instance's omit list identifies full legs to switch off. The drawing's wires contain the replacement paths and gap connectors. Import each complete label as a single filled vector. Keep temporary geometry and caches out of the paper.
+- `labels.py --json` returns the complete outline, size, midpoint and baseline. The ignored cache can be cleared after font or TeX changes.
+- `kit.py` regenerates the six saved print fixtures and disposable `build/kit.json` (sources, ports, separately switchable legs, wires and labels). These are offline test fixtures, not a second authority for a user's live Figma copy. Keep personal work separate.
+- `compact.py raw.pdf figure.pdf` optionally simplifies a plain single-page vector export while preserving dimensions and comparing transparency and rendering. It drops metadata, tagging and the embedded color profile; keep the original when those matter.
+- `paper.tex` includes the saved PDFs at natural size without label-rendering calls. A 112 by 60 frame should yield a 112 by 60 point PDF; verify this if export behavior changes.
 
-Use [SKILL.md](SKILL.md) for editing and placement. Keep one source per geometry on Elements, group the two environment styles by side and put components and centers together. Place the actual-size reference and projector on Conventions with separate enlarged measurements. Place the four practice frames on Examples. Rebuilding recovers the example geometry. Preserve live manual work and links in the designated copy.
+## Maintainer release checks
+
+These are maintainer tasks, not onboarding requirements.
+
+1. From a separate account verify [viewer access](https://help.figma.com/hc/en-us/articles/360040531773-Share-files-and-prototypes), [copy permission](https://help.figma.com/hc/en-us/articles/360040045574-Restrict-copying-and-sharing-on-files), local instance links and repository/template links.
+2. In a fresh AI conversation, try a bare MPS/MPO sketch, a marked expression, ambiguous handwriting and a multi-term projector or environment sketch. Check that the ordinary workflow needs no configuration and yields a mathematically correct editable drawing, preview and requested PDF.
+3. For advanced edits, move a label/caption manually, then change a shared component or spacing. Check dependent connections, protected placements, titles, preview and saved exports. Confirm isolated edits leave siblings untouched.
+4. Run offline checks and compare native exports at equal page dimensions when changing the template. The existing fixtures cover 29 source shapes, touching/wider/narrower joins, shared ports, projector alignment, TeX caching and six transparent PDFs. Verify the paper inputs in `paper.fls`. Rebuilding fixtures does not prove that the live Figma file or an independent duplicate is correct.
+5. Agree on code/artwork reuse terms before announcing a public release. External duplication and reuse terms remain unverified.
+
+Keep private sketches, caches and temporary exports out of Git. Do not add a persistent record unless it is necessary to reproduce a real change.
