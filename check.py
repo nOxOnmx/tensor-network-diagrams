@@ -1,4 +1,4 @@
-"""Exercise the starter without Figma or a network connection."""
+"""Check reusable shapes, joins, optional TeX and actual-size print assets offline."""
 
 import tempfile
 import xml.etree.ElementTree as ET
@@ -6,132 +6,116 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pymupdf as pdf
-from fontTools.pens.boundsPen import BoundsPen
-from fontTools.svgLib.path import parse_path
 
 import kit
 import labels
 
 
 def check_elements():
-    """Exercise every standalone SVG and the specialized bond-insertion ports."""
-    assert len(kit.masters) == 34
+    assert len(kit.masters) == 29 and kit.WIDTH == 1
+    assert [n for n in kit.masters if n.startswith("operator/")] == ["operator/mpo"]
     for name, m in kit.masters.items():
-        w, h = m["size"]
-        assert (w, h) == (40, 40) and m["origin"] == (20, 20), name
-        assert all(0 <= x <= w and 0 <= y <= h for x, y in m["ports"].values()), name
+        assert m["size"] == (40, 40) and m["origin"] == (20, 20), name
+        assert all(0 <= x <= 40 and 0 <= y <= 40 for x, y in m["ports"].values()), name
         assert bool(m["ports"]) != name.startswith("marker/"), name
+        if m.get("body"):
+            assert m["fill"] == (kit.GRAY if "/discarded" in name else kit.WHITE)
         svg = kit.svg(m["size"], kit.shape(m))
         assert all(len(child) == 0 for child in ET.fromstring(svg)), name
         with pdf.open(stream=svg.encode(), filetype="svg") as doc:
             assert any(doc[0].get_pixmap(alpha=True).samples[3::4]), name
-    insertion = {
-        "nodes": {
-            "a": ("isometry/left/bond-insert", 20, 20),
-            "s": ("bond/singular-values-body", 40, 20),
-            "b": ("isometry/right/bond-insert", 60, 20),
-        },
-        "joins": ["a.R s.L", "s.R b.L"],
-        "free": "a.L a.P b.P b.R",
-        "labels": [],
-        "size": (80, 40),
-    }
-    assert not kit.layout(insertion, {})["wires"]
-    print("Checked all element SVGs, marker anchors and bond insertion.")
 
 
-def check_reference():
-    spec = kit.reference
-    fig = kit.layout(spec, {})
-    assert len(spec["joins"]) == 10 and not fig["wires"]
-    assert set(spec["free"].split()) == {"braR.R", "wR.R", "ketL.R", "open.D"}
-    assert spec["nodes"]["left"][0] == "environment/left"
-    centers = {key: (x, y) for key, (_, x, y) in spec["nodes"].items()}
+def check_joins():
+    # The same two sites work at three pitches. Only positions and lines change.
+    assert not kit.layout(kit.pair())["wires"]
+    assert kit.layout(kit.pair(56))["wires"][0]["d"] == "M46 30 L62 30"
+    close = kit.layout(kit.pair(32))
+    assert [p["omit"] for p in close["parts"]] == [["R"], ["L"]]
+    assert close["wires"][0]["d"] == "M28 30 L42 30 L56 30"
+    try:
+        kit.layout(kit.pair(3))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Overlapping bodies went undetected")
+
+    ref = kit.layout(kit.reference)
+    assert len(kit.reference["joins"]) == 9
+    assert set(kit.reference["free"].split()) == {"braR.R", "wR.R", "ketL.R", "wR.D"}
+    assert kit.reference["nodes"]["left"][0] == "environment/left"
+    centers = {key: (x, y) for key, (_, x, y) in kit.reference["nodes"].items()}
     x, y = centers["braL"]
-    assert centers["braR"] == (x + 40, y)
-    assert centers["ketL"] == (x, y + 40)
+    assert centers["braR"] == (x + 40, y) and centers["ketL"] == (x, y + 40)
     assert centers["bond"] == (x + 20, y)
     assert centers["wL"] == (x, y + 20) and centers["wR"] == (x + 40, y + 20)
-    for role in ("bond/center", "bond/center-oval", "operator/mpo", "operator/mpo-compact"):
-        m = kit.masters[role]
-        a, b = "LR" if role.startswith("bond") else "UD"
-        assert m["ports"][a] == m["ports"][b] == m["origin"]
-        assert m["fill"] == "#ffffff"
-    order = [p["name"] for p in fig["parts"]]
-    assert set(order[-3:]) == {"bond", "wL", "wR"}
-    return fig
+    # Both original legs disappear wherever the two shortened halves share a path.
+    trimmed = {p["name"] + "." + k for p in ref["parts"] for k in p["omit"]}
+    assert len(ref["wires"]) == 5 and len(trimmed) == 10
+    assert trimmed == {end for w in ref["wires"] for end in w["name"].split()}
+    assert len(kit.layout(kit.sandwich)["wires"]) == 2
+
+    diamond = dict(
+        kit.reference, nodes=dict(kit.reference["nodes"], bond=("bond/singular-values", x + 20, y))
+    )
+    assert kit.layout(diamond)["wires"] == ref["wires"]
+    assert kit.PROJECTOR == 8 and not kit.layout(kit.projector)["wires"]
+    for side in ("left", "right"):
+        ports = kit.masters["identity/projector-" + side]["ports"]
+        assert ports["D"][1] - ports["U"][1] == 8
 
 
-def check_script(shape):
-    # T and the star are each one contour in this fixture. Check their ink
-    # centers, the local fit and the unscaled drawing units independently.
-    boxes = []
-    for sub in shape["d"].split("M")[1:]:
-        pen = BoundsPen(None)
-        parse_path("M" + sub, pen)
-        boxes.append(pen.bounds)
-    (x, y, u, v), (a, b, c, d) = boxes
-    assert abs(max(u - x, v - y) - 10) < 0.002
-    assert abs(max(c - a, d - b) - 2.5) < 0.002
-    assert abs((a + c - x - u) / 2 - 6) < 0.002
-    assert abs((y + v - b - d) / 2 - 6) < 0.002
-
-
-def check():
-    check_elements()
+def check_labels():
+    tex = kit.examples["prefix"]["labels"][0][1]
+    fraction = r"\frac{A_i^*}{\sqrt{1+x^2}}"
     with tempfile.TemporaryDirectory() as temp, patch.object(labels, "CACHE", Path(temp)):
-        inputs = [s for e in kit.examples.values() for _, s, *_ in e["labels"]]
         with patch.object(labels.subprocess, "run", wraps=labels.subprocess.run) as run:
-            shapes = labels.render(inputs)
-            assert run.call_count == 1 and len(shapes) == len(set(inputs))
-            assert labels.render(inputs) == shapes and run.call_count == 1
-            labels.render(inputs + ["Y_3"])
-            assert run.call_count == 2
+            assert labels.render([]) == {} and run.call_count == 0
+            shapes = labels.render([tex, fraction, tex])
+            assert run.call_count == 1
+            assert labels.render([tex, fraction]) == shapes and run.call_count == 1
         for g in shapes.values():
-            # Implicitly closed subpaths lose counters in some Figma imports.
             assert all(sub.endswith("Z") for sub in g["d"].split("M")[1:])
+            assert g["ax"] == g["w"] / 2
+        # Both the fraction bar and the radical overbar survive as closed paths.
+        assert (
+            sum(sub.count("L") == 3 and "C" not in sub for sub in shapes[fraction]["d"].split("M"))
+            >= 2
+        )
         figs = {k: kit.layout(v, shapes) for k, v in kit.examples.items()}
-        figs["reference"] = check_reference()
-        assert not figs["reference"]["labels"]
-        check_script(figs["sandwich"]["labels"][0])
-        assert not figs["pair"]["wires"] and not figs["sandwich"]["wires"]
-        assert [w["length"] for w in figs["wide"]["wires"]] == [16]
+        assert [k for k, f in figs.items() if f["labels"]] == ["prefix"]
         before, after = figs["wide"], figs["prefix"]
         assert before["parts"] == after["parts"] and before["wires"] == after["wires"]
-        assert before["labels"][::2] == after["labels"][::2]
-        tex = kit.examples["prefix"]["labels"][1][1]
-        fitted = labels.fitted(shapes[tex], 2, 3)
-        ax, ay = fitted["ax"], fitted["ay"]
-        placed = after["labels"][1]
-        assert abs(placed["x"] + ax - 82) < 0.001 and abs(placed["y"] + ay - 21) < 0.001
-        try:
-            kit.pair(pitch=39)
-        except ValueError:
-            pass
-        else:
-            raise AssertionError("Overlapping stubs went undetected")
-        for key, fig in figs.items():
-            # Compare the committed print PDF with newly drawn artwork at equal scale.
-            svg = kit.svg(fig["size"], kit.artwork(fig))
-            assert all(len(child) == 0 for child in ET.fromstring(svg))
-            with (
-                pdf.open(kit.ROOT / "examples" / (key + ".pdf")) as doc,
-                pdf.open(stream=svg.encode(), filetype="svg") as ref,
-            ):
-                page = doc[0]
-                assert len(doc) == 1 and not page.get_images() and not page.get_xobjects()
-                assert not page.get_fonts() and len(page.get_contents()) == 1
-                assert [page.rect.width, page.rect.height] == [u * 0.75 for u in fig["size"]]
-                a = page.get_pixmap(matrix=pdf.Matrix(8, 8), alpha=True)
-                b = ref[0].get_pixmap(matrix=pdf.Matrix(6, 6), alpha=True)
-                assert (a.width, a.height) == (b.width, b.height)
-                diff = sum(abs(x - y) for x, y in zip(a.samples, b.samples)) / sum(b.samples)
-                assert diff < 0.02, (key, diff)
-                print(
-                    f"{key}   {Path(doc.name).stat().st_size} bytes   render difference {diff:.3%}"
-                )
-    print("Passed label caching, contours, placement, connectivity and print checks.")
+        (placed,) = after["labels"]
+        assert placed["name"] == "tex b | " + tex
+        assert abs(placed["x"] + shapes[tex]["ax"] - 82) < 0.001
+        assert abs(placed["y"] + shapes[tex]["ay"] - 21) < 0.001
+        return figs
+
+
+def check_print(key, fig):
+    svg = kit.svg(fig["size"], kit.artwork(fig))
+    assert all(len(child) == 0 for child in ET.fromstring(svg))
+    with (
+        pdf.open(kit.ROOT / "examples" / (key + ".pdf")) as doc,
+        pdf.open(stream=svg.encode(), filetype="svg") as ref,
+    ):
+        page = doc[0]
+        assert len(doc) == 1 and not page.get_images() and not page.get_xobjects()
+        assert not page.get_fonts() and len(page.get_contents()) == 1
+        assert (page.rect.width, page.rect.height) == tuple(fig["size"])
+        zoom = pdf.Matrix(8, 8)
+        a = page.get_pixmap(matrix=zoom, alpha=True)
+        b = ref[0].get_pixmap(matrix=zoom, alpha=True)
+        assert (a.width, a.height) == (b.width, b.height) and a.samples[3] == 0
+        diff = sum(abs(x - y) for x, y in zip(a.samples, b.samples)) / sum(b.samples)
+        assert diff < 0.02, (key, diff)
+        print(f"{key}   {Path(doc.name).stat().st_size} bytes   render difference {diff:.3%}")
 
 
 if __name__ == "__main__":
-    check()
+    check_elements()
+    check_joins()
+    for key, fig in check_labels().items():
+        check_print(key, fig)
+    print("Passed shape, connection, whole-formula and natural-size export checks.")

@@ -1,55 +1,46 @@
 # Tensor Network Diagram Kit
 
-**TNKit · starter 0.1** turns a tensor-network sketch into an editable Figma drawing. Each tensor is a local component instance. Each mathematical label is one vector with its TeX source in the layer name. A paper needs just the finished PDF.
+Turn a sketch into an editable tensor network in Figma. Each reusable shape has one source. A manuscript needs only the finished vector PDF.
 
-[Open the Figma template](https://www.figma.com/design/oIvclyNIusyHzwLDZ6hzMz?node-id=3-187) · [Drawing guide](GUIDE.md) · [Print example](paper.tex) · [Release checklist](ROADMAP.md)
-
-This is a working prototype. Template access depends on its sharing settings. The reference and four print examples work offline.
+[Open the template](https://www.figma.com/design/oIvclyNIusyHzwLDZ6hzMz?node-id=3-187) · [Drawing guide](GUIDE.md) · [Assistant instructions](SKILL.md) · [Print example](paper.tex) · [Release checks](ROADMAP.md)
 
 ## Start a drawing
 
-1. Duplicate the Figma file. Save the URL of your own copy.
-2. Edit **01 Conventions** directly. Type dimensions with `*`. The left notation column gives each object and its preferred symbol. The right column gives a fallback for that row, or `-` if none is available. The assistant reports naming conflicts, including those resolved with a fallback.
-3. Place an instance from [**02 Elements**](https://www.figma.com/design/oIvclyNIusyHzwLDZ6hzMz?node-id=2-5) or copy a drawing from **03 Examples**. Extend the open canvas in any direction. Only the introduction has a page layout.
-4. For assisted work, give your assistant [SKILL.md](SKILL.md), the copy URL and access to edit it. The [drawing guide](GUIDE.md) includes a first prompt and three practice edits.
+1. Duplicate the template. Edit the convention texts in your copy. **Your explicit instructions take priority over every convention in the file.**
+2. Place an instance from [Elements](https://www.figma.com/design/oIvclyNIusyHzwLDZ6hzMz?node-id=2-5) or copy a drawing from [Examples](https://www.figma.com/design/oIvclyNIusyHzwLDZ6hzMz?node-id=2-6). Extend the open canvas in any direction.
+3. Give your assistant the link to your copy, your sketch and the drawing instructions. Mark any symbols you want. **Labels are optional and off by default.** Each requested expression retains its complete TeX layout in one movable vector.
+4. Export the transparent drawing frame at **1:1**. Include it at natural size with `graphicx`, for example `\includegraphics{examples/reference.pdf}`.
 
-**Your explicit instructions take priority over every convention in the Figma file.** The assistant applies exceptions at the scope you specify, reads the live file before each operation and preserves unrelated manual edits. Changing a shared element updates dependent drawings by default. The assistant lists every affected object, protected override and outstanding export, even when the change affects no other drawing.
+The assistant reads live edits before each operation, preserves manual work, updates affected drawings when shared elements change and reports changes, conflicts and missing conventions.
 
-The starter contains **34 local components**, including kept and discarded isometries, centers, identities, environments and direction markers. The [element guide](GUIDE.md#choose-an-element) explains the port variants. The compact collection uses one source scale. Resize instances to fit each drawing.
+## Inspect the drawings
 
-## Inspect the saved print examples
+The [dimensioned preview](https://www.figma.com/design/oIvclyNIusyHzwLDZ6hzMz?node-id=96-123) shows the drawing units. The 29 compact elements retain their dimensions when spacing changes.
 
-The reference uses the same **40-unit spacing** between neighboring sites and between bra and ket. Bond and MPO centers sit on the shared ports. Two practice drawings deliberately use X and a wider spacing. The [conventions preview](https://www.figma.com/design/oIvclyNIusyHzwLDZ6hzMz?node-id=38-43) marks actual dimensions on an enlarged drawing. The assistant updates visible titles with the artwork and checks measurements on the next edit. Your copy can differ.
+| Vector PDF | What to inspect |
+| --- | --- |
+| [Left environment](examples/reference.pdf) | The oval and two MPO squares sit on shared ports. Five connections use shortened legs. Four ends remain open. |
+| [Projector identity](examples/projector.pdf) | The two rows match the 8-unit separation of the small identity arc. |
+| [Two sites](examples/pair.pdf) | At pitch 40 the inner virtual tips meet directly. |
+| [Wider spacing](examples/wide.pdf) | At pitch 56 a 16-unit connector spans the gap. The dots and open legs keep their sizes. |
+| [Requested label](examples/prefix.pdf) | One complete signed expression above the second site illustrates the optional label workflow. |
+| [Closed contraction](examples/sandwich.pdf) | The default wedge environments close both sides. The bra and ket are 40 apart. |
 
-| Print PDF | Drawing | Check |
-| --- | --- | --- |
-| [Left environment](examples/reference.pdf) | Two sites above two MPO tensors, with one lower site | Ten joins, four open ends and no extra connectors |
-| [Two sites](examples/pair.pdf) | T tensors at pitch 40 with 20-unit legs | Four free legs and a single shared bond label |
-| [Wider spacing](examples/wide.pdf) | X tensors at pitch 56 with a local γ bond label | One 16-unit connector |
-| [Signed label](examples/prefix.pdf) | The second site carries a signed adjoint | A stays over the site, with the minus to its left |
-| [MPO contraction](examples/sandwich.pdf) | Conjugated site, operator and ket between two environments | Eight joined pairs and no open legs |
+## Print and optional tools
 
-## Include a diagram in a paper
+Run `pdflatex paper.tex` to see the six saved PDFs at their natural sizes. The manuscript makes zero label-rendering calls. A 112 by 60 frame occupies 112 by 60 PDF points. Avoid width and scale overrides.
 
-Load `graphicx` and use `\includegraphics{examples/pair.pdf}`. Run `pdflatex paper.tex` for all five drawings at print size. The sample sheet also uses `geometry`, `xcolor` and Latin Modern. The paper build reads the saved PDFs and makes **zero label-rendering calls**.
-
-Export just the transparent figure frame. Choose a legible width for your manuscript. To reproduce the physical scale of the supplied examples, use one of these routes.
-
-- **Direct inclusion.** Use `\includegraphics[scale=.75]{raw.pdf}` for the export scale observed in this template.
-- **Smaller print asset.** Run `python compact.py raw.pdf figure.pdf` once. Include `figure.pdf` at natural size. The helper handles simple single-page Figma path artwork, converts the scale and checks a rendered comparison. It drops document metadata, tagging and the embedded color profile. Keep the original when those matter.
-
-A 92-unit frame should measure **69 PDF points** in the paper. Check this if the exporter changes. Save an updated PDF only when the drawing changes.
-
-## Generate or revise artwork
-
-The optional tools use Python 3.10+ and the packages in `requirements.txt`. Generating labels also needs pdfLaTeX, Latin Modern and AMS math packages. Use trusted TeX only. Disabling shell escape is insufficient to sandbox arbitrary input.
+The optional Python tools require Python 3.10+ and the packages in `requirements.txt`. Rendering new expressions also requires pdfLaTeX, Latin Modern and AMS math packages. Use trusted TeX only.
 
 ```sh
 python -m pip install -r requirements.txt
-python labels.py --fit --anchor 2 --superscript 3 -- '-A_{\ell+1}^{\dagger}' > label.svg
+python labels.py -- '-A_{\ell+1}^{\dagger}' > label.svg
+python kit.py
 python check.py
 ```
 
-`python kit.py` rebuilds the five tracked PDFs from the small examples and port definitions in `kit.py`. Identical PDFs keep their modification times. The script also writes disposable SVGs for every element and example, plus a Figma import description, to `build/`. It uses the saved print geometry independently of live Figma conventions. Use `--fit` for the starter main glyph box and `--superscript N` to fit a script separately. Without either option, the helper preserves native TeX spacing. See [choices still open](GUIDE.md#choices-still-open) for local fits. Use a separate filename for your own work. The ignored `.cache/` holds reusable outlines. Clear it after changing the TeX installation or fonts.
+- `labels.py --json` returns the complete outline, size, midpoint and baseline. Scripts and standard fraction or radical bars stay in their original positions.
+- `kit.py` rebuilds the saved fixtures from the source geometry. It writes disposable SVGs and a small transport description under `build/`. It leaves identical PDFs untouched. Keep personal drawings separate. Clear the ignored label cache after changing the local fonts or TeX installation.
+- `python compact.py raw.pdf figure.pdf` optionally simplifies a plain single-page Figma vector export. It preserves dimensions and compares the rendering, including transparency. It drops metadata, tagging and the embedded color profile. Keep the original when these matter.
 
-**Release status.** Cross-account duplication and reuse terms are pending. See [ROADMAP.md](ROADMAP.md) for the publication steps and remaining documentation.
+Template access depends on sharing settings. Cross-account duplication and distribution terms remain to be checked.

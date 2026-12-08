@@ -14,7 +14,7 @@ Use the exact file or copy the user designates. Resolve page and node IDs in tha
 1. Follow the user's current explicit choice. A clear request to change a manual choice authorizes that specific change. Preserve unrelated manual work.
 2. For unspecified details, keep the drawing's existing local choices, then use the current file conventions. Use the starter examples only to fill remaining gaps.
 3. Keep an exception local to the requested object, figure or task. Change shared defaults or migrate other drawings only when the user gives that broader scope. Preserve local exceptions during later synchronization.
-4. Report the override and affected objects. If an explicit choice collides with an existing name, preserve the requested notation, report both meanings and leave any ambiguous dependent edit unresolved. Never silently substitute a fallback for an explicit choice.
+4. Report the override and affected objects. If an explicit choice collides with an existing name, preserve the requested notation, report both meanings and leave any ambiguous dependent edit unresolved. Keep the original symbols until their meanings are clear.
 
 For example, if the file uses site spacing 40 and the user specifies 32 for one drawing, use 32 there and adjust that drawing's connections. Leave the file default, preview and other drawings at their own spacing.
 
@@ -52,58 +52,47 @@ Use **Inter Regular** for all editable prose. Use **15** for diagram titles, des
 
 **Keep titles visible at every zoom.** Give each diagram a normal, editable text title. On every drawing update, verify and update the title, caption and measurements together. Preserve accurate manual wording. Allow the full title to grow or wrap without ellipsis. Keep titles outside publication exports. For on-canvas previews, group the artwork with its text title in one shallow group. A gray frame name is editor UI and can truncate with zoom. Keep existing publication frame names stable for export.
 
-Keep one auto-height multiline text per geometry category. Mathematics uses two parallel auto-height text columns with matching line heights. Append a line to both columns for each new role. Keep the instructions clear of the last row as the list grows. Preserve notes, order and manual placement. Read the live values and instructions by meaning even after renames. Use keyboard characters in convention values, including `*` for dimensions and ASCII signs for offsets. Accept older typography on input.
+Keep one auto-height text block per convention category. Read the live wording and the size specified beside each source on Elements. Preserve names, order and manual placement where compatible. Use keyboard characters such as `16*16` and ASCII signs for offsets.
 
-| Block | Starter interpretation |
+## Geometry and connections
+
+| Item | Default |
 | --- | --- |
-| Elements | Each transparent source occupies `40*40` with local origin `(20, 20)`. A tensor body fits inside `20*20`. A standard site leg reaches 20 units from its center. Wires and environments may span the footprint. Read specialized ports from the source. |
-| Layout | Use one site spacing (40) both horizontally between sites and vertically between bra and ket. PORT means center the bond body on the shared virtual port and the MPO body on the shared physical port. Site baselines are `-9` from site centers, bond baselines `+12` from wires. Positive canvas y points down. Preserve local displacements. |
-| LaTeX layout | Fit the main glyph proportionally inside `10*10` and its superscript inside `4*4`. Offset `(6, 6)` means 6 right and 6 up from the main ink center to the superscript ink center. Inspect the actual contours for contact. Preserve explicit placements. |
-| Mathematical conventions | Read each left-hand object and preferred symbol together with its right-hand fallback. A literal `-` means no fallback. Resolve each row independently. |
+| Source footprint | Transparent `40*40`, centered at `(20, 20)`. Ink stroke 1. White bodies, gray discarded triangles and solid ink dots. |
+| Body size | Follow the specific dimensions in Elements. For an unspecified body, preserve its aspect ratio and use the largest size that fits `16*16`. Legs and environment spans extend beyond this box. |
+| Source dimensions | Dot radius 2, right triangle sides 10, oval `16*8`, site circle diameter 16, diamond `16*16`, one MPO square `16*16`. The white wedge is the default environment. The arc with a junction dot is optional. |
+| Spacing | Adjacent sites and ordinary bra–ket rows share one pitch, initially 40. Standard open legs reach 20 from the site center. Projector ket–bra spacing is independently 8, matching the small identity arc of radius 4. |
+| Shared port | Center the oval or singular-value diamond at the intended virtual junction. Center the MPO at the physical junction. At symmetric spacing each junction is halfway between neighbors. |
 
-### Resolve and report notation conflicts
+**Changing spacing moves centers and changes connecting wires only.** Keep bodies, line widths, marks, open leg lengths, footprint and type size fixed. Keep the projector spacing independent. Reroute connections to fixed environment and identity ports as needed. If bodies would intersect, report the geometry conflict and preserve their sizes.
 
-1. Read both columns by logical line. Check alignment, missing entries, duplicate roles and ambiguous names before assigning symbols. If the columns disagree, preserve the affected assignments and report the exact rows. Never shift subsequent fallbacks silently.
-2. On every convention change or synchronization, check the affected diagrams, titles, captions, equations and known linked outputs, including existing drawings that will stay unchanged. Identify the notation scope, usually a figure or a shared derivation. Compare meanings after index substitution and harmless TeX normalization. Repeated sites, repeated references to one bond, conjugation and intentional aliases can share a symbol. Independent drawings may use different conventions.
-3. Preserve explicit and manually chosen notation. Reserve existing assignments and all available preferred names before assigning fallbacks. For a role without an explicit assignment, use its preferred symbol when free. If another meaning occupies it, use the same row's free fallback and report the collision even when resolved. Keep every unrelated row unchanged. If both names are occupied, the fallback is `-`, or the choice is ambiguous, preserve existing work and leave the new assignment unresolved. Never silently rename an existing object or invent a symbol. Report conflicting explicit choices too.
-4. Substitute only the intended index placeholder. Show requested indices and label each shared bond once. Use the chosen assignment consistently in every authorized occurrence, including TeX sources, rendered ink and visible captions. Report out-of-scope or inaccessible occurrences separately.
+1. Identify paired ports and free ends from the sketch. Use actual port coordinates in drawing space. A crossing alone leaves two lines independent. Check the algebra before inferring conjugation from leg orientation.
+2. Keep linked instances. Attach one editable line across a positive gap. Leave coincident tips alone. For an overlap, shorten each leg to the same meeting point. In Figma turn off only the two conflicting leg switches and draw the visible halves as one path from outline to outline. Keep a fixed arc endpoint in place. Name each local connection after its endpoints, for example `braL.P wL.U`. Avoid stacked strokes, hidden excess ink under fills and extra component variants.
+3. Recompute those local connections whenever a source or spacing changes. Restore a full leg when it fits again. Preserve intentional bends and open legs. The second MPO in the reference supplies its own open lower leg.
+4. Keep default wedge and alternate arc environments adjacent. Use a single source for each distinct shape. Keep ordinary components and centers together on Elements.
 
-| Object and preferred symbol | Fallback |
+## Optional labels
+
+**Mathematical labels are experimental and off by default. There is no default symbol inventory.** Preserve existing intentional labels. For new work, include only annotations marked in the user's sketch or explicitly requested. Do not populate unlabeled objects from diagram roles or past examples.
+
+- Transcribe the entire expression into TeX, including signs, scripts and conjugation marks. Honor a marked position. If the handwriting, ownership or mathematical meaning is ambiguous, leave that part open and report it. Check for collisions of meaning within the drawing or shared derivation. Report each conflict and affected occurrence. Never silently rename or invent symbols.
+- Typeset each complete expression once at native size. Preserve TeX spacing, script sizes, rules and offsets. Keep one movable filled vector with closed contours, no stroke and a layer name of the form `tex OWNER | EXPRESSION`. Keep TeX without dollar signs and split only at the first spaced delimiter. Edit the expression by regenerating that one path. Avoid nested glyph groups, caches and audit records in the artwork.
+- For trusted input use `labels.render(expressions)` or an equivalent renderer. The helper batches misses, returns a single path `d`, ink dimensions `w,h`, horizontal ink midpoint `ax` and the TeX box baseline `ay` from the top left. For target axis x and baseline y, put the path at `(x-ax, y-ay)`. Keep private expressions local. Check unsupported expressions separately and report any incomplete rendering.
+- Treat the following placements as starting points. Resolve a collision by moving the entire expression first. Preserve native type size and scripts. Move an aligned row together where possible. If no clear placement fits, flag the conflict.
+
+| Requested label | Placement |
 | --- | --- |
-| Site tensor `T_{i}` | `X_{i}` |
-| Physical index `\sigma_{i}` | `s_{i}` |
-| Bond after site i `\gamma_{i}` | `\alpha_{i}` |
-| MPO tensor `W_{i}` | `U_{i}` |
-| Left isometry `A_{i}` | `N_{i}` |
-| Right isometry `B_{i}` | `M_{i}` |
-| Site center `C_{i}` | `-` |
-| Bond center `b_{i}` | `-` |
-| Left environment `L` | `-` |
-| Right environment `R` | `-` |
+| Upper site | Center on the site's vertical axis. Start the baseline 9 above its center. |
+| Lower ket | Center on the same vertical axis as its tensor. Use a shared baseline starting 9 below the row centers. Move the row farther down for clearance. |
+| Bond | Center below the wire with baseline offset +12. |
+| MPO | Prefer the lower-right quadrant outside the square, clear of the horizontal and physical legs. |
+| Environment | Place the label outside the left or right edge on the corresponding side, vertically centered on the environment. |
 
-### Refresh the reference and the enlarged preview
+## Preview and export
 
-Compare the live settings and both views on each edit. Preserve manual positions and ordinary text titles. A convention edit starts no background process.
+Keep the native reference and projector frames editable and free of measurement guides. Refresh the enlarged views and permanent captions together. Show original drawing units. The magnification applies only to the explanatory views. The left environment reference has seven linked components, five trimmed connections, nine joined pairs and four open ends. Check the two projector rows against both ends of the identity arc.
 
-- The reference has eight linked parts. The left environment exits into the bra, MPO and ket, in that order. On the bra, two isometries share an oval bond center. Two operator squares lie halfway down. The left ket triangle is shaded. The second lower physical leg stays open. Check ten joined pairs and four free ends. Keep the actual-size export frame free of titles and measurements.
-- At equal horizontal and vertical pitch, neighboring site legs meet exactly. Measure center spacing on both axes, leg length, body limits and the actual bodies. Label each enlargement factor. The supplied network, body detail and glyph detail use factors 5, 3 and 11. Show original units on all guides. Recompute the guides when geometry changes.
-- Read the live file for choices left open. The [drawing guide](GUIDE.md#choices-still-open) distinguishes example sizes, labels and symbols from defaults. Report any consequential choice, local collision fix or missing convention. Leave an unresolved mathematical assignment open.
-
-### Choose a source by shape and ports
-
-Use one compact source per geometry on Elements. Preserve its identity when revising it. Use the actual ports and transforms of each instance. Keep the two environment silhouettes, the 8-unit projector arcs, the 40-unit overlap arcs and specialized endpoints distinct.
-
-- For PORT, join neighboring site tips. Put the opaque bond or MPO body above the junction so ink stops visibly at its edges. The two attachment names coincide at the center. Keep the MPO's horizontal operator legs. Avoid duplicate vertical strokes. Match the body fill to the intended paper when specified.
-- For the specialized diamond insertion, the shortened isometries meet the two diamond tips. Adjacent sites stay 40 apart, with the diamond halfway between. A physical segment spans 20 for a half leg or 40 for a full connection. Boundary crosses and direction arrows have anchors and no contraction ports.
-- Leg orientation specifies geometry. Check the algebra before labeling a bra, ket, discarded sector or adjoint. Keep mathematical labels separate from reusable shapes.
-
-## Connect and label the drawing
-
-1. Identify the contracted pairs and free ends. A crossing alone leaves two lines independent. Leg orientation alone does not imply conjugation. Distinguish conjugation, transpose and adjoint. Check boundary labels against the sketch.
-2. Transform the named ports into drawing coordinates. At pitch 40 the two 20-unit legs meet. The local 56-unit examples need one 16-unit connector. Join only a positive gap, match the transformed stroke and resolve overlaps. Preserve bends and free ends.
-3. Keep instances, wires and labels as direct children where practical. Give each instance a short unique name within its drawing. Put each complete expression in **one** filled vector with closed contours, nonzero winding and no stroke. Name it `tex OWNER | EXPRESSION`. Split at the first spaced delimiter only. Keep the full TeX without dollar signs. Examples are `tex a | T_1`, `tex a.R | \gamma_1` and `tex b@2 | -A_{\ell+1}^{\dagger}`. Optional `@N` selects the one-based anchor glyph in drawing order, default 1.
-4. For trusted glyph-only TeX, batch misses with `labels.render(expressions)` or an equivalent local renderer. Use `labels.fitted(shape, glyph, superscript)` for the starter sizes. The two glyph numbers are one-based in PDF drawing order. Omit the optional superscript number when absent. Supply current limits and offsets if changed. The result gives one path `d`, dimensions `w,h` and anchor offsets `ax,ay`. Place its top left at the target anchor minus these offsets. For native TeX spacing use `labels.anchored(shape, glyph)`. Keep signs and scripts outside the main box. Verify glyph order before applying a fit. The helper handles one independent superscript glyph. Keep private expressions local. Avoid per-glyph layers and embedded logs.
-5. For a new label, align the main glyph on its target baseline. For a replacement, recover the old anchor in frame coordinates using the actual scale, rotation and translation. Map the new anchor to that same point. Preserve local offsets, ink and manual size. If source and ink disagree, check which was edited before replacing anything. A rename alone changes no outline. Leave uncertain hand-drawn paths intact and explain.
+**Export at 1:1.** Keep the background transparent. Use the actual-size drawing frame. Preserve its dimensions during compression and manuscript inclusion. A 112 by 60 frame yields a 112 by 60 PDF page in points. Use a plain `\includegraphics` without scaling. Check the physical page size and the result at print size.
 
 ## Verify and always report impact
 
@@ -116,7 +105,7 @@ End **every operation**, including a no-op, partial result or failure, with an i
 | Direct changes | Named sources, rules, captions or drawings edited, including scoped overrides and what changed |
 | Dependent changes | Every affected figure and object, separating inherited updates from repairs and regenerated outputs |
 | Preserved | Manual edits, local overrides and checked objects that stayed unchanged |
-| Naming conflicts | For each collision give the scope, competing objects, preferred and fallback names, chosen action, affected locations and any unresolved work. Write “none found” only for checked scope. |
+| Naming conflicts | For each collision give the scope, competing objects, the supplied notation, chosen action, affected locations and any unresolved work. Write “none found” only for checked scope. |
 | Outstanding | Missing or ambiguous conventions, assumptions made, skips, conflicts, stale exports, detached candidates, inaccessible scope and any unverified result |
 | Verification | Checks performed and their results, including limitations |
 
