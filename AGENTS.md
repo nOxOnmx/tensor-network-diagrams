@@ -1,1 +1,0 @@
-Read [SKILL.md](SKILL.md) before TNKit drawing or export work. Use the designated live copy, preserve manual edits and follow explicit user scope. Run shared-change checks only for advanced edits. Keep offline fixtures separate from user drawings.
